@@ -10,7 +10,7 @@ from unittest.mock import patch
 from app.controller import run
 from logic.availability import set_availability
 from logic.capacity import calculate_shortfalls
-from logic.tasks import add_subject, add_task, complete_task
+from logic.tasks import add_subject, create_task, complete_task
 from persistence.storage import empty_data
 from user_interface.cli import MENU
 from user_interface.display import show_shortfalls
@@ -24,7 +24,7 @@ class CapacityTests(unittest.TestCase):
         add_subject(self.data, "Python")
 
     def add(self, title, deadline="2030-01-09", minutes=60, priority=2):
-        return add_task(
+        return create_task(
             self.data, title, "Python", deadline, minutes, priority
         )
 
