@@ -1,4 +1,4 @@
-"""Benutzereingaben in Fachfunktionen übersetzen, kein JSON-Zugriff."""
+"""Benutzereingaben in Fachfunktionen übersetzen; kein JSON-Zugriff."""
 
 from logic.availability import set_availability
 from user_interface.display import (

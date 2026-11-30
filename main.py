@@ -1,7 +1,7 @@
-"""Startet die Anwendung aus dem Projektordner: python3 main.py."""
+"""Startet den Studyplanner."""
 
 from app.controller import main
 
 
-if __name__ == "main":
+if __name__ == "__main__":
     raise SystemExit(main())
