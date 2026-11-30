@@ -259,7 +259,7 @@ Ungültige Eingaben erzeugen eine verständliche Meldung und führen zurück ins
 
 ### 3. Dateiverarbeitung – Lesen und Schreiben
 
-`persistence/storage.py` liest und schreibt den gesamten Datenbestand als JSON. Vor dem Ersetzen der bisherigen Datei wird zunächst eine temporäre Datei im selben Ordner geschrieben. So bleibt bei einem Schreibfehler vor dem Dateiersatz der alte Dateistand erhalten. Eine beschädigte Datei wird nicht stillschweigend durch leere Daten ersetzt.
+`persistence/storage.py` liest und schreibt den gesamten Datenbestand als JSON. Vor dem Ersetzen der bisherigen Datei wird zunächst eine temporäre Datei im selben Ordner geschrieben. So bleibt bei einem Schreibfehler vor dem Dateiersatz der alte Dateistand erhalten. Eine beschädigte Datei wird nicht stillschweigend durch leere Daten ersetzt. Typische Dateifehler (ungültiges JSON, fehlende Leserechte, Ordner statt Datei, Schreib- oder Ersetzungsfehler) werden mit `try`/`except`/`else`/`finally` abgefangen und als verständliche Meldung weitergegeben. Die Prüfregeln selbst liegen in `logic/validation.py`.
 
 ## 🐍 Technische Angaben
 
@@ -274,6 +274,7 @@ Ungültige Eingaben erzeugen eine verständliche Meldung und führen zurück ins
 ```
 studyplanner/
 ├── main.py                    # Zentraler Startpunkt
+├── config.py                  # Konstanten (Menü, Prioritäten, Dateipfad)
 ├── app/
 │   ├── __init__.py
 │   └── controller.py          # Menüschleife, Laden und Speicherzeitpunkt
@@ -283,7 +284,7 @@ studyplanner/
 │   ├── availability.py        # Lernzeiten
 │   ├── capacity.py            # Engpassprüfung
 │   ├── progress.py            # Fortschritt
-│   └── validation.py          # Gemeinsame Prüfregeln
+│   └── validation.py          # Alle Prüfregeln (Eingaben und JSON-Datei)
 ├── user_interface/
 │   ├── __init__.py
 │   ├── cli.py                 # Konsoleneingaben
@@ -310,6 +311,7 @@ Der Hauptordner kann im Repository anders heissen. Entscheidend ist, dass wir do
 | Ausgabe           | `user_interface/display.py`                   |
 | Dateiverarbeitung | `persistence/storage.py`                      |
 | Ablaufsteuerung   | `app/controller.py`, gestartet über `main.py` |
+| Konstanten        | `config.py`                                   |
 
 Berechnungsfunktionen bekommen Parameter und geben Ergebnisse mit `return` zurück. Konsoleneingaben, Berechnung und Ausgabe bleiben getrennt. Es werden keine manuellen Änderungen an `sys.path` vorgenommen.
 

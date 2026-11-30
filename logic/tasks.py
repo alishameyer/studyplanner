@@ -1,6 +1,6 @@
 """US01–US05 und US09: Fach- und Aufgabenlogik ohne Konsole/Dateien."""
 
-from logic.validation import clean_text, iso_day, positive_int
+from logic.validation import clean_text, positive_int, validate_task_fields
 
 
 def add_subject(data, name):
@@ -10,20 +10,6 @@ def add_subject(data, name):
         raise ValueError("Dieses Fach ist bereits vorhanden.")
     data["subjects"].append(name)
     return name
-
-
-def validate_task_fields(data, title, subject, deadline, minutes, priority):
-    """Prüft alle veränderbaren Felder vor einer Änderung."""
-    title = clean_text(title, "Titel")
-    if subject not in data["subjects"]:
-        raise ValueError("Bitte ein vorhandenes Fach wählen.")
-    iso_day(deadline)
-    positive_int(minutes, "Aufwand")
-    positive_int(priority, "Priorität", 3)
-    return {
-        "title": title, "subject": subject, "deadline": deadline,
-        "estimated_minutes": minutes, "priority": priority,
-    }
 
 
 def create_task(data, title, subject, deadline, minutes, priority):

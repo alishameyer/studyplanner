@@ -25,12 +25,12 @@ from app.controller import apply_change, main, run
 from logic.capacity import calculate_shortfalls
 from logic.progress import calculate_progress
 from examples.sample_data import demo_data
-from persistence.storage import empty_data, load_data, save_data, validate_data
+from persistence.storage import empty_data, load_data, save_data
 from logic.tasks import (
     add_subject, create_task, complete_task, find_task,
     select_tasks, edit_task,
 )
-from logic.validation import iso_day
+from logic.validation import iso_day, validate_data
 
 TODAY = date(2030, 1, 7)
 
@@ -249,6 +249,31 @@ class StorageAndIntegrationTests(unittest.TestCase):
             with self.assertRaises(PermissionError):
                 save_data(self.path, candidate)
         self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(list(self.path.parent.glob("*.tmp")), [])
+
+    def test_us12_invalid_json_reports_line(self):
+        self.path.write_text('{"subjects": [', encoding="utf-8")
+        with self.assertRaises(ValueError) as context:
+            load_data(self.path)
+        self.assertIn("Zeile 1", str(context.exception))
+
+    def test_us12_folder_instead_of_file(self):
+        self.path.mkdir()
+        with self.assertRaises(OSError):
+            load_data(self.path)
+
+    def test_us11_missing_folder_is_created(self):
+        nested = Path(self.directory.name) / "neu" / "data.json"
+        save_data(nested, self.data)
+        self.assertEqual(load_data(nested), self.data)
+
+    def test_us11_write_error_cleans_temp(self):
+        with patch(
+            "persistence.storage.os.fsync", side_effect=OSError("voll"),
+        ):
+            with self.assertRaises(OSError):
+                save_data(self.path, self.data)
+        self.assertFalse(self.path.exists())
         self.assertEqual(list(self.path.parent.glob("*.tmp")), [])
 
     def test_transaction_does_not_change_memory_on_write_failure(self):

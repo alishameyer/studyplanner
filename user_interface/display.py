@@ -4,15 +4,10 @@ Lesbare deutsche Konsolenausgaben; keine Änderungen an Projektdaten.
 
 from datetime import date
 
+from config import PRIORITIES, WEEKDAYS
 from logic.availability import list_availability
 from logic.progress import calculate_progress
 from logic.tasks import select_tasks
-
-WEEKDAYS = (
-    "Montag", "Dienstag", "Mittwoch", "Donnerstag",
-    "Freitag", "Samstag", "Sonntag",
-)
-PRIORITIES = {1: "niedrig", 2: "mittel", 3: "hoch"}
 
 
 def format_date(value):
@@ -56,7 +51,7 @@ def show_availability(data):
 
 
 def show_progress(data):
-    """US06: US06: Aufgabenanzahl und Anteil erledigter Aufgaben ausgeben."""
+    """US06: Aufgabenanzahl und Anteil erledigter Aufgaben ausgeben."""
     result = calculate_progress(data)
     print(
         f"Gesamt: {result['total']} | Offen: {result['open']} | "

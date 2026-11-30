@@ -1,121 +1,149 @@
-"""US11/US12: geprüfte JSON-Daten mit atomarem Dateiersatz speichern."""
+"""
+US11/US12: Datenbestand als JSON lesen und schreiben.
+
+Nur dieses Modul greift auf die Datendatei zu. Die Prüfregeln liegen in
+logic/validation.py. Fehler werden als ValueError (Inhalt ungültig) oder
+OSError (Datei-/Ordnerproblem) mit verständlicher Meldung weitergegeben;
+ausgeben (print) macht der Controller.
+"""
 
 import json
 import os
 import tempfile
 from pathlib import Path
 
-from logic.validation import clean_text, iso_day, positive_int
+from config import FILE_ENCODING, LIST_KEYS, SCHEMA_VERSION
+from logic.validation import reject_duplicate_keys, validate_data
 
 
 def empty_data():
-    """
-    Liefert bei jedem Aufruf einen unabhängigen leeren Datenbestand.
-    """
-    return {
-        "schema_version": 1, "next_task_id": 1,
-        "subjects": [], "tasks": [], "availability": [],
-    }
-
-
-def validate_data(data):
-    """Prüft auch Beziehungen; gültiges JSON allein reicht nicht aus."""
-    if not isinstance(data, dict):
-        raise ValueError("Die Datei muss ein JSON-Objekt enthalten.")
-    if type(data.get("schema_version")) is not int:
-        raise ValueError("schema_version muss eine ganze Zahl sein.")
-    if data["schema_version"] != 1:
-        raise ValueError("Nicht unterstützte Dateiversion.")
-    for key in ("subjects", "tasks", "availability"):
-        if not isinstance(data.get(key), list):
-            raise ValueError(f"{key} muss eine Liste sein.")
-    names = data["subjects"]
-    normalized = [clean_text(name, "Fachname") for name in names]
-    if normalized != names:
-        raise ValueError("Fachnamen enthalten äussere Leerzeichen.")
-    if len({name.casefold() for name in names}) != len(names):
-        raise ValueError("Doppelte Fachnamen in der Datei.")
-    ids = set()
-    for task in data["tasks"]:
-        validate_task(task, names, ids)
-    next_id = positive_int(data.get("next_task_id"), "next_task_id")
-    if next_id <= max(ids, default=0):
-        raise ValueError("next_task_id muss grösser als vorhandene IDs sein.")
-    days = set()
-    for entry in data["availability"]:
-        if not isinstance(entry, dict):
-            raise ValueError("Lernzeiteintrag muss ein Objekt sein.")
-        day = entry.get("date")
-        iso_day(day)
-        positive_int(entry.get("available_minutes"), "Lernminuten")
-        if day in days:
-            raise ValueError("Doppelte Lernzeitdaten in der Datei.")
-        days.add(day)
-
-
-def validate_task(task, subjects, ids):
-    """Prüft eine gespeicherte Aufgabe und registriert ihre ID."""
-    if not isinstance(task, dict):
-        raise ValueError("Aufgabe muss ein Objekt sein.")
-    task_id = positive_int(task.get("id"), "Aufgaben-ID")
-    if task_id in ids:
-        raise ValueError("Doppelte Aufgaben-ID in der Datei.")
-    ids.add(task_id)
-    clean_text(task.get("title"), "Titel")
-    if task.get("subject") not in subjects:
-        raise ValueError("Eine Aufgabe verweist auf ein unbekanntes Fach.")
-    iso_day(task.get("deadline"))
-    positive_int(task.get("estimated_minutes"), "Aufwand")
-    positive_int(task.get("priority"), "Priorität", 3)
-    if type(task.get("completed")) is not bool:
-        raise ValueError("completed muss true oder false sein.")
-
-
-def reject_duplicate_keys(pairs):
-    """
-    Verhindert, dass doppelte JSON-Schlüssel still überschrieben werden.
-    """
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError(f"Doppelter JSON-Schlüssel: {key}")
-        result[key] = value
-    return result
-
-
-def load_data(file_path):
-    """
-    Nur eine fehlende Datei erlaubt leere Daten; sonst Fehler melden.
-    """
-    try:
-        with Path(file_path).open(encoding="utf-8") as stream:
-            data = json.load(stream, object_pairs_hook=reject_duplicate_keys)
-    except FileNotFoundError:
-        return empty_data()
-    validate_data(data)
+    """Liefert bei jedem Aufruf einen neuen, leeren Datenbestand."""
+    data = {"schema_version": SCHEMA_VERSION, "next_task_id": 1}
+    for key in LIST_KEYS:
+        data[key] = []
     return data
 
 
-def save_data(file_path, data):
-    """Prüft vor dem Schreiben und ersetzt die Datei erst nach Erfolg.
+# ---------------------------------------------------------------------------
+# Lesen
+# ---------------------------------------------------------------------------
 
-    Die temporäre Datei liegt im selben Verzeichnis. Ein Schreibfehler
-    vor os.replace erhält die ursprüngliche Datei. Keine Konsole hier.
+def load_data(file_path):
     """
+    Liest und prüft die Datendatei.
+    Nur eine fehlende Datei ergibt leere Daten (erster Start).
+    Jeder andere Fehler wird gemeldet, damit eine beschädigte Datei
+    nicht unbemerkt durch leere Daten ersetzt wird.
+    """
+    path = Path(file_path)
+    try:
+        with open(path, "r", encoding=FILE_ENCODING) as infile:
+            data = json.load(infile, object_pairs_hook=reject_duplicate_keys)
+    except FileNotFoundError:
+        return empty_data()
+    except IsADirectoryError as error:
+        raise OSError(f"{path} ist ein Ordner, keine Datei.") from error
+    except PermissionError as error:
+        raise OSError(f"Keine Leserechte für {path}.") from error
+    except UnicodeDecodeError as error:
+        raise ValueError(f"{path} ist keine UTF-8-Textdatei.") from error
+    except json.JSONDecodeError as error:
+        raise ValueError(
+            f"{path} enthält kein gültiges JSON "
+            f"(Zeile {error.lineno}, Spalte {error.colno})."
+        ) from error
+    else:
+        # Wird nur ausgeführt, wenn das Lesen ohne Exception geklappt hat.
+        validate_data(data)
+        return data
+
+
+# ---------------------------------------------------------------------------
+# Schreiben
+# ---------------------------------------------------------------------------
+# Warum zuerst eine temporäre Datei?
+# Würden wir die Datendatei direkt mit "w" öffnen, wäre sie sofort leer.
+# Bricht das Schreiben dann ab (z. B. Festplatte voll, Programmabsturz),
+# wären alle Daten verloren. Deshalb schreiben wir zuerst in eine
+# temporäre Datei im selben Ordner. Erst wenn diese vollständig ist,
+# tauscht os.replace sie in einem Schritt gegen die echte Datei aus.
+# Die alte Datei ist also entweder ganz alt oder ganz neu, nie halb.
+
+def save_data(file_path, data):
+    """Prüft die Daten und ersetzt die Datei erst nach erfolgreichem Schreiben."""
     validate_data(data)
     path = Path(file_path)
-    temporary = None
+    create_folder(path.parent)
+    temporary = write_temporary_file(path, data)
     try:
-        with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", dir=path.parent,
-            prefix=f".{path.name}.", suffix=".tmp", delete=False,
-        ) as stream:
-            temporary = Path(stream.name)
-            json.dump(data, stream, ensure_ascii=False, indent=2)
-            stream.write("\n")
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(temporary, path)
+        replace_file(temporary, path)
     finally:
-        if temporary is not None:
-            temporary.unlink(missing_ok=True)
+        # Nach Erfolg existiert die temporäre Datei nicht mehr (sie wurde
+        # umbenannt); nach einem Fehler wird sie hier aufgeräumt.
+        temporary.unlink(missing_ok=True)
+
+
+def create_folder(folder):
+    """Legt den Datenordner an, falls er fehlt."""
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+    except PermissionError as error:
+        raise PermissionError(
+            f"Keine Berechtigung, den Ordner {folder} anzulegen."
+        ) from error
+    except FileExistsError as error:
+        raise OSError(f"{folder} existiert, ist aber kein Ordner.") from error
+
+
+def write_temporary_file(path, data):
+    """
+    Schreibt die Daten in eine temporäre Datei neben der Zieldatei und
+    gibt deren Pfad zurück. Bei einem Fehler wird sie wieder gelöscht.
+    """
+    try:
+        outfile = tempfile.NamedTemporaryFile(
+            mode="w", encoding=FILE_ENCODING, dir=path.parent,
+            prefix=f".{path.name}.", suffix=".tmp", delete=False,
+        )
+    except PermissionError as error:
+        raise PermissionError(
+            f"Keine Schreibrechte im Ordner {path.parent}."
+        ) from error
+    except OSError as error:
+        raise OSError(
+            f"Temporäre Datei konnte nicht angelegt werden: {error}"
+        ) from error
+
+    temporary = Path(outfile.name)
+    try:
+        with outfile:
+            json.dump(data, outfile, ensure_ascii=False, indent=2)
+            outfile.write("\n")
+            # flush + fsync: Daten wirklich auf die Festplatte schreiben,
+            # bevor wir die alte Datei ersetzen.
+            outfile.flush()
+            os.fsync(outfile.fileno())
+    except TypeError as error:
+        temporary.unlink(missing_ok=True)
+        raise ValueError(
+            f"Daten können nicht als JSON gespeichert werden: {error}"
+        ) from error
+    except OSError as error:
+        temporary.unlink(missing_ok=True)
+        raise OSError(f"Schreiben fehlgeschlagen: {error}") from error
+    return temporary
+
+
+def replace_file(temporary, path):
+    """Tauscht die fertige temporäre Datei gegen die echte Datendatei aus."""
+    try:
+        os.replace(temporary, path)
+    except PermissionError as error:
+        raise PermissionError(
+            f"Keine Berechtigung, {path} zu ersetzen "
+            "(ist die Datei geöffnet oder schreibgeschützt?)."
+        ) from error
+    except IsADirectoryError as error:
+        raise OSError(f"{path} ist ein Ordner, keine Datei.") from error
+    except OSError as error:
+        raise OSError(f"{path} konnte nicht ersetzt werden: {error}") from error

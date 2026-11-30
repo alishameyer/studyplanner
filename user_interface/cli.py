@@ -1,24 +1,26 @@
 """Benutzereingaben in Fachfunktionen übersetzen; kein JSON-Zugriff."""
 
+from config import MENU_OPTIONS, PRIORITIES
 from logic.availability import set_availability
+from logic.capacity import calculate_shortfalls
+from logic.tasks import (
+    add_subject, complete_task, create_task, edit_task, find_task,
+)
 from user_interface.display import (
     show_availability, show_progress, show_shortfalls, show_tasks,
 )
-from logic.capacity import calculate_shortfalls
-from logic.tasks import (
-    add_subject, create_task, complete_task, find_task,
-    edit_task,
-)
 
-MUTATING_CHOICES = {"1", "2", "3", "5", "7"}
-MENU = """
-1  Fach erfassen                 2  Aufgabe erfassen
-3  Aufgabe bearbeiten            4  Aufgaben anzeigen
-5  Aufgabe erledigen             6  Fortschritt anzeigen
-7  Lernzeit erfassen             8  Lernzeiten anzeigen
-9  Aufgaben nach Fach filtern   10  Zeitmangel erkennen
-0  Beenden
-"""
+
+def build_menu():
+    """Erzeugt den Menütext aus dem Dictionary MENU_OPTIONS in config.py."""
+    lines = [f"{number:>2}  {label}" for number, label in MENU_OPTIONS.items()]
+    return "\n" + "\n".join(lines) + "\n"
+
+
+MENU = build_menu()
+PRIORITY_PROMPT = "Priorität (" + " / ".join(
+    f"{number} {label}" for number, label in PRIORITIES.items()
+) + "): "
 
 
 def ask_int(prompt, current=None):
@@ -37,7 +39,9 @@ def ask_int(prompt, current=None):
 def ask_text(prompt, current=None):
     """Leere Eingabe behält beim Bearbeiten den bisherigen Wert."""
     text = input(prompt).strip()
-    return current if not text and current is not None else text
+    if not text and current is not None:
+        return current
+    return text
 
 
 def choose_subject(data, current=None):
@@ -75,8 +79,7 @@ def task_fields(data, task=None):
         choose_subject(data, old.get("subject")),
         ask_text("Frist (YYYY-MM-DD): ", old.get("deadline")),
         ask_int("Aufwand in Minuten: ", old.get("estimated_minutes")),
-        ask_int("Priorität (1 niedrig / 2 mittel / 3 hoch): ",
-                old.get("priority")),
+        ask_int(PRIORITY_PROMPT, old.get("priority")),
     )
 
 

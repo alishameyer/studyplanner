@@ -1,4 +1,4 @@
-"""Einfache Funktionsprüfungen wie in S07: python3 -m tests.course_checks."""
+"""Einfache Funktionsprüfungen wie in S07: python3 -m tests.courses_checks."""
 
 from datetime import date
 
