@@ -12,8 +12,7 @@ from pathlib import Path
 
 from config import DEFAULT_DATA_FILE, EXIT_CHOICE, MUTATING_CHOICES
 from examples.sample_data import demo_data
-from persistence.reader import load_data
-from persistence.writer import save_data
+from persistence.storage import load_data, save_data
 from user_interface.cli import MENU, handle_change, handle_view
 
 # Fehler, die eine Aktion abbrechen, das Programm aber weiterlaufen lassen.

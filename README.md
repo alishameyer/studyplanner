@@ -259,7 +259,7 @@ Ungültige Eingaben erzeugen eine verständliche Meldung und führen zurück ins
 
 ### 3. Dateiverarbeitung – Lesen und Schreiben
 
-`persistence/reader.py` liest und `persistence/writer.py` schreibt den gesamten Datenbestand als JSON. Vor dem Ersetzen der bisherigen Datei wird zunächst eine temporäre Datei im selben Ordner geschrieben. So bleibt bei einem Schreibfehler vor dem Dateiersatz der alte Dateistand erhalten. Eine beschädigte Datei wird nicht stillschweigend durch leere Daten ersetzt. Typische Dateifehler (ungültiges JSON, fehlende Leserechte, Ordner statt Datei, Schreib- oder Ersetzungsfehler) werden mit `try`/`except`/`else`/`finally` abgefangen und als verständliche Meldung weitergegeben. Die Prüfregeln selbst liegen in `logic/validation.py`.
+`persistence/file_io.py` liest und schreibt die JSON-Datei, `persistence/storage.py` steuert das Laden und Speichern des gesamten Datenbestands. Vor dem Ersetzen der bisherigen Datei wird zunächst eine temporäre Datei im selben Ordner geschrieben. So bleibt bei einem Schreibfehler vor dem Dateiersatz der alte Dateistand erhalten. Eine beschädigte Datei wird nicht stillschweigend durch leere Daten ersetzt. Typische Dateifehler (ungültiges JSON, fehlende Leserechte, Ordner statt Datei, Schreib- oder Ersetzungsfehler) werden mit `try`/`except`/`else`/`finally` abgefangen und als verständliche Meldung weitergegeben. Die Prüfregeln selbst liegen in `logic/validation.py`.
 
 ## 🐍 Technische Angaben
 
@@ -291,8 +291,8 @@ studyplanner/
 │   └── display.py             # Konsolenausgaben
 ├── persistence/
 │   ├── __init__.py
-│   ├── reader.py              # JSON-Datei lesen
-│   └── writer.py              # JSON-Datei sicher schreiben
+│   ├── file_io.py             # Lesen und Schreiben der JSON-Datei
+│   └── storage.py             # Laden und sicheres Speichern
 ├── data/                      # Lokale Daten
 ├── examples/                  # Beispieldaten und Demo-Generator
 ├── tests/                     # Automatisierte Prüfungen
@@ -310,8 +310,8 @@ Der Hauptordner kann im Repository anders heissen. Entscheidend ist, dass wir do
 | Eingabe           | `user_interface/cli.py`                       |
 | Verarbeitung      | Module in `logic/`                            |
 | Ausgabe           | `user_interface/display.py`                   |
-| Datei lesen       | `persistence/reader.py`                       |
-| Datei schreiben   | `persistence/writer.py`                       |
+| Lesen/Schreiben   | `persistence/file_io.py`                      |
+| Speichern/Laden   | `persistence/storage.py`                      |
 | Ablaufsteuerung   | `app/controller.py`, gestartet über `main.py` |
 | Konstanten        | `config.py`                                   |
 

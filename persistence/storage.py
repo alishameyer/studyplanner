@@ -1,19 +1,44 @@
 """
-US11: Datenbestand sicher in die JSON-Datei schreiben (Ausgabe).
+US11/US12: Datenbestand laden und speichern.
 
-Dieses Modul schreibt die Datendatei. Vor dem Schreiben werden die Daten
-mit logic/validation.py geprüft. Fehler werden als ValueError oder
-OSError mit verständlicher Meldung weitergegeben; ausgeben (print)
-macht der Controller.
+Dieses Modul entscheidet, WANN und WIE gespeichert wird: Daten prüfen,
+Ordner anlegen, temporäre Datei schreiben lassen und gegen die echte
+Datei austauschen. Den eigentlichen Dateizugriff (Lesen/Schreiben)
+übernimmt persistence/file_io.py, die Prüfregeln logic/validation.py.
+Ausgeben (print) macht der Controller.
 """
 
-import json
 import os
-import tempfile
 from pathlib import Path
 
-from config import FILE_ENCODING
+from config import LIST_KEYS, SCHEMA_VERSION
 from logic.validation import validate_data
+from persistence.file_io import read_json, write_temporary_file
+
+
+def empty_data():
+    """Liefert bei jedem Aufruf einen neuen, leeren Datenbestand."""
+    data = {"schema_version": SCHEMA_VERSION, "next_task_id": 1}
+    for key in LIST_KEYS:
+        data[key] = []
+    return data
+
+
+def load_data(file_path):
+    """
+    Lädt und prüft die Datendatei.
+    Nur eine fehlende Datei ergibt leere Daten (erster Start).
+    Jeder andere Fehler wird gemeldet, damit eine beschädigte Datei
+    nicht unbemerkt durch leere Daten ersetzt wird.
+    """
+    try:
+        data = read_json(Path(file_path))
+    except FileNotFoundError:
+        return empty_data()
+    else:
+        # Wird nur ausgeführt, wenn das Lesen ohne Exception geklappt hat.
+        validate_data(data)
+        return data
 
 
 # Warum zuerst eine temporäre Datei?
@@ -47,45 +72,6 @@ def create_folder(folder):
         ) from error
     except FileExistsError as error:
         raise OSError(f"{folder} existiert, ist aber kein Ordner.") from error
-
-
-def write_temporary_file(path, data):
-    """
-    Schreibt die Daten in eine temporäre Datei neben der Zieldatei und
-    gibt deren Pfad zurück. Bei einem Fehler wird sie wieder gelöscht.
-    """
-    try:
-        outfile = tempfile.NamedTemporaryFile(
-            mode="w", encoding=FILE_ENCODING, dir=path.parent,
-            prefix=f".{path.name}.", suffix=".tmp", delete=False,
-        )
-    except PermissionError as error:
-        raise PermissionError(
-            f"Keine Schreibrechte im Ordner {path.parent}."
-        ) from error
-    except OSError as error:
-        raise OSError(
-            f"Temporäre Datei konnte nicht angelegt werden: {error}"
-        ) from error
-
-    temporary = Path(outfile.name)
-    try:
-        with outfile:
-            json.dump(data, outfile, ensure_ascii=False, indent=2)
-            outfile.write("\n")
-            # flush + fsync: Daten wirklich auf die Festplatte schreiben,
-            # bevor wir die alte Datei ersetzen.
-            outfile.flush()
-            os.fsync(outfile.fileno())
-    except TypeError as error:
-        temporary.unlink(missing_ok=True)
-        raise ValueError(
-            f"Daten können nicht als JSON gespeichert werden: {error}"
-        ) from error
-    except OSError as error:
-        temporary.unlink(missing_ok=True)
-        raise OSError(f"Schreiben fehlgeschlagen: {error}") from error
-    return temporary
 
 
 def replace_file(temporary, path):

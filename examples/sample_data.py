@@ -5,7 +5,7 @@ Erstellt Beispieldaten relativ zu heute für eine reproduzierbare Demo.
 from datetime import date, timedelta
 
 from logic.availability import set_availability
-from persistence.reader import empty_data
+from persistence.storage import empty_data
 from logic.tasks import add_subject, create_task, complete_task
 
 
