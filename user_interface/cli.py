@@ -1,10 +1,10 @@
 """Benutzereingaben in Fachfunktionen übersetzen, kein JSON-Zugriff."""
 
 from logic.availability import set_availability
-from user_interface.display import (
-    show_availability, show_progress, show_shortfalls, show_tasks,
-)
-from logic.capacity import calculate_shortfalls
+from user_interface.display import show_availability, show_progress
+from logic.task_overview_US04 import show_tasks
+from logic.task_filter_US09 import show_tasks_by_subject
+from logic.task_shortage_US10 import show_shortages
 from logic.tasks import (
     add_subject, create_task, complete_task, find_task,
     edit_task,
@@ -105,15 +105,15 @@ def handle_change(choice, data):
 def handle_view(choice, data):
     """Liefert True für bekannte Anzeigeoptionen, sonst False."""
     if choice == "4":
-        show_tasks(data)
+        show_tasks(data["tasks"])
     elif choice == "6":
         show_progress(data)
     elif choice == "8":
         show_availability(data)
     elif choice == "9":
-        show_tasks(data, choose_subject(data))
+        show_tasks_by_subject(data["tasks"], data["subjects"])
     elif choice == "10":
-        show_shortfalls(data, calculate_shortfalls(data))
+        show_shortages(data["tasks"], data["availability"])
     else:
         return False
     return True
