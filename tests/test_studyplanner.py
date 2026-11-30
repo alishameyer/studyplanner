@@ -25,7 +25,8 @@ from app.controller import apply_change, main, run
 from logic.capacity import calculate_shortfalls
 from logic.progress import calculate_progress
 from examples.sample_data import demo_data
-from persistence.storage import empty_data, load_data, save_data
+from persistence.reader import empty_data, load_data
+from persistence.writer import save_data
 from logic.tasks import (
     add_subject, create_task, complete_task, find_task,
     select_tasks, edit_task,
@@ -243,7 +244,7 @@ class StorageAndIntegrationTests(unittest.TestCase):
         candidate = deepcopy(self.data)
         add_subject(candidate, "Neu")
         with patch(
-            "persistence.storage.os.replace",
+            "persistence.writer.os.replace",
             side_effect=PermissionError("Test"),
         ):
             with self.assertRaises(PermissionError):
@@ -269,7 +270,7 @@ class StorageAndIntegrationTests(unittest.TestCase):
 
     def test_us11_write_error_cleans_temp(self):
         with patch(
-            "persistence.storage.os.fsync", side_effect=OSError("voll"),
+            "persistence.writer.os.fsync", side_effect=OSError("voll"),
         ):
             with self.assertRaises(OSError):
                 save_data(self.path, self.data)

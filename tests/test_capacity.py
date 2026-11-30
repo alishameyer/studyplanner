@@ -11,7 +11,7 @@ from app.controller import run
 from logic.availability import set_availability
 from logic.capacity import calculate_shortfalls
 from logic.tasks import add_subject, create_task, complete_task
-from persistence.storage import empty_data
+from persistence.reader import empty_data
 from user_interface.cli import MENU
 from user_interface.display import show_shortfalls
 

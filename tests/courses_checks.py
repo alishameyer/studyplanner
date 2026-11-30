@@ -6,7 +6,7 @@ from logic.availability import set_availability
 from logic.capacity import calculate_shortfalls
 from logic.progress import calculate_progress
 from logic.tasks import add_subject, create_task, complete_task, select_tasks
-from persistence.storage import empty_data
+from persistence.reader import empty_data
 
 
 def check_normal_case():
