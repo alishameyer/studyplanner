@@ -1,126 +1,83 @@
-from logic.validation import clean_text, iso_day, positive_int
+"""US01–US05 und US09: Fach- und Aufgabenlogik ohne Konsole/Dateien."""
 
-# US01: Fach erfassen
+from logic.validation import clean_text, iso_day, positive_int
 
 
 def add_subject(data, name):
+    """US01: Fügt einen eindeutigen Fachnamen hinzu."""
     name = clean_text(name, "Fachname")
-
-    for existing_name in data["subjects"]:
-        if existing_name.casefold() == name.casefold():
-            raise ValueError("Dieses Fach ist bereits vorhanden")
-
+    if any(item.casefold() == name.casefold() for item in data["subjects"]):
+        raise ValueError("Dieses Fach ist bereits vorhanden.")
     data["subjects"].append(name)
     return name
 
-# US02: Aufgabe erfassen
+
+def validate_task_fields(data, title, subject, deadline, minutes, priority):
+    """Prüft alle veränderbaren Felder vor einer Änderung."""
+    title = clean_text(title, "Titel")
+    if subject not in data["subjects"]:
+        raise ValueError("Bitte ein vorhandenes Fach wählen.")
+    iso_day(deadline)
+    positive_int(minutes, "Aufwand")
+    positive_int(priority, "Priorität", 3)
+    return {
+        "title": title, "subject": subject, "deadline": deadline,
+        "estimated_minutes": minutes, "priority": priority,
+    }
 
 
 def create_task(data, title, subject, deadline, minutes, priority):
-
-    # Titel überprüfen
-    title = clean_text(title, "Titel")
-
-    # Prüfen, ob das Fach existiert
-    if subject not in data["subjects"]:
-        raise ValueError("Dieses Fach existiert nicht.")
-
-    # Frist überprüfen
-    iso_day(deadline)
-
-    # Aufwand überprüfen
-    minutes = positive_int(minutes, "Aufwand")
-
-    # Priorität überprüfen
-    priority = positive_int(priority, "Priorität", 3)
-
-    # Neue ID bestimmen
-    new_id = data["next_task_id"]
-
-    # Aufgabe erstellen
-    new_task = {
-        "id": new_id,
-        "title": title,
-        "subject": subject,
-        "deadline": deadline,
-        "estimated_minutes": minutes,
-        "priority": priority,
-        "completed": False
-
-    }
-
-    # Aufgaben speicher
-    data["tasks"].append(new_task)
-
-    # Nächste ID erhöhen
-    data["next_task_id"] = new_id + 1
-
-    return new_task
-
-
-# US03 - Aufgabe bearbeiten
-def edit_task(data, task_id, title, subject, deadline, minutes, priority):
-
-    task_id = positive_int(task_id, "ID")
-
-    # Aufgabe anhand der ID suchen
-    for task in data["tasks"]:
-
-        if task["id"] == task_id:
-
-            # Neue Angaben prüfen
-            title = clean_text(title, "Titel")
-
-            if subject not in data["subjects"]:
-                raise ValueError("Dieses Fach existiert nicht.")
-
-            iso_day(deadline)
-            minutes = positive_int(minutes, "Aufwand")
-            priority = positive_int(priority, "Priorität", 3)
-
-            # Aufgabe bearbeiten
-            task["title"] = title
-            task["subject"] = subject
-            task["deadline"] = deadline
-            task["estimated_minutes"] = minutes
-            task["priority"] = priority
-
-            return task
-
-    # Wenn keine Aufgabe mit dieser ID gefunden wurde
-    raise ValueError("Diese Aufgaben-ID existiert nicht.")
-
-# US05 - Aufgabe erledigen
-
-
-def complete_task(data, task_id):
-
-    task_id = positive_int(task_id, "ID")
-
-    # Aufgabe anhand der ID suchen
-    for task in data["tasks"]:
-
-        if task["id"] == task_id:
-
-            # Prüfen, ob die Aufgabe bereits erledigt ist
-            if task["completed"] == True:
-                raise ValueError("Diese Aufgabe ist bereits erledigt.")
-
-            # Aufgabe als erledigt markieren
-            task["completed"] = True
-
-            return task
-
-    # Wenn die ID nicht gefunden wurde
-    raise ValueError("Diese Aufgaben-ID existiert nicht.")
+    """
+    US02: Erstellt eine Aufgabe; auch überfällige Fristen sind erlaubt.
+    """
+    fields = validate_task_fields(
+        data, title, subject, deadline, minutes, priority
+    )
+    task_id = data["next_task_id"]
+    task = dict(fields, id=task_id, completed=False)
+    data["tasks"].append(task)
+    data["next_task_id"] += 1
+    return task_id
 
 
 def find_task(data, task_id):
-    """Sucht eine Aufgabe anhand ihrer ID."""
+    """Sucht nach ID, nicht nach Listenposition."""
     positive_int(task_id, "Aufgaben-ID")
-
     for task in data["tasks"]:
         if task["id"] == task_id:
             return task
-
     raise ValueError("Keine Aufgabe mit dieser ID gefunden.")
+
+
+def edit_task(data, task_id, title, subject, deadline, minutes, priority):
+    """US03: Aktualisiert erst nach vollständiger Prüfung; ID bleibt."""
+    task = find_task(data, task_id)
+    fields = validate_task_fields(
+        data, title, subject, deadline, minutes, priority
+    )
+    task.update(fields)
+
+
+def complete_task(data, task_id):
+    """
+    US05: Setzt den Status; wiederholtes Erledigen ist unschädlich.
+    """
+    find_task(data, task_id)["completed"] = True
+
+
+def task_order(task):
+    """Sortierschlüssel: frühere Frist, danach kleinere ID."""
+    return task["deadline"], task["id"]
+
+
+def select_tasks(data, subject=None):
+    """
+    US04/US09: Gefilterte, sortierte Liste ohne Änderung der Quelle.
+    """
+    if subject is not None and subject not in data["subjects"]:
+        raise ValueError("Unbekanntes Fach.")
+    selected = [
+        task for task in data["tasks"]
+        if subject is None or task["subject"] == subject
+    ]
+    return sorted(selected, key=task_order)

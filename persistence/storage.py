@@ -71,29 +71,6 @@ def validate_task(task, subjects, ids):
         raise ValueError("completed muss true oder false sein.")
 
 
-def save_data(file_path, data):
-    """Prüft vor dem Schreiben und ersetzt die Datei erst nach Erfolg.
-
-    Die temporäre Datei liegt im selben Verzeichnis. Ein Schreibfehler
-    vor os.replace erhält die ursprüngliche Datei. Keine Konsole hier.
-    """
-    validate_data(data)
-    path = Path(file_path)
-    temporary = None
-    try:
-        with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", dir=path.parent,
-            prefix=f".{path.name}.", suffix=".tmp", delete=False,
-        ) as stream:
-            temporary = Path(stream.name)
-            json.dump(data, stream, ensure_ascii=False, indent=2)
-            stream.write("\n")
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(temporary, path)
-    finally:
-        if temporary is not None:
-            temporary.unlink(missing_ok=True)
 def reject_duplicate_keys(pairs):
     """
     Verhindert, dass doppelte JSON-Schlüssel still überschrieben werden.
@@ -117,3 +94,28 @@ def load_data(file_path):
         return empty_data()
     validate_data(data)
     return data
+
+
+def save_data(file_path, data):
+    """Prüft vor dem Schreiben und ersetzt die Datei erst nach Erfolg.
+
+    Die temporäre Datei liegt im selben Verzeichnis. Ein Schreibfehler
+    vor os.replace erhält die ursprüngliche Datei. Keine Konsole hier.
+    """
+    validate_data(data)
+    path = Path(file_path)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=path.parent,
+            prefix=f".{path.name}.", suffix=".tmp", delete=False,
+        ) as stream:
+            temporary = Path(stream.name)
+            json.dump(data, stream, ensure_ascii=False, indent=2)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
