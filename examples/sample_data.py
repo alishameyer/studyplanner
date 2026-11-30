@@ -16,10 +16,10 @@ def demo_data(today=None):
     add_subject(data, "Programmieren")
     add_subject(data, "Mathematik")
     deadline = (today + timedelta(days=2)).isoformat()
-    add_task(data, "Python üben", "Programmieren", deadline, 120, 3)
-    done = add_task(data, "Mathe-Quiz", "Mathematik", deadline, 20, 1)
+    create_task(data, "Python üben", "Programmieren", deadline, 120, 3)
+    done = create_task(data, "Mathe-Quiz", "Mathematik", deadline, 20, 1)
     complete_task(data, done)
-    add_task(
+    create_task(
         data, "Alte Übung", "Mathematik",
         (today - timedelta(days=1)).isoformat(), 15, 2,
     )

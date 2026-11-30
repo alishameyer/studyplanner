@@ -27,8 +27,8 @@ from logic.progress import calculate_progress
 from examples.sample_data import demo_data
 from persistence.storage import empty_data, load_data, save_data, validate_data
 from logic.tasks import (
-    add_subject, add_task, complete_task, find_task,
-    select_tasks, update_task,
+    add_subject, create_task, complete_task, find_task,
+    select_tasks, edit_task,
 )
 from logic.validation import iso_day
 
@@ -42,7 +42,7 @@ class DomainTests(unittest.TestCase):
         add_subject(self.data, "Python")
 
     def add(self, title="Übung", days=2, minutes=120, priority=2):
-        return add_task(
+        return create_task(
             self.data, title, "Python",
             (TODAY + timedelta(days=days)).isoformat(), minutes, priority,
         )
@@ -71,13 +71,13 @@ class DomainTests(unittest.TestCase):
         for values in cases:
             before = deepcopy(self.data)
             with self.subTest(values=values), self.assertRaises(ValueError):
-                add_task(self.data, *values)
+                create_task(self.data, *values)
             self.assertEqual(self.data, before)
 
     def test_us03_edit_preserves_id_status(self):
         task_id = self.add()
         complete_task(self.data, task_id)
-        update_task(
+        edit_task(
             self.data, task_id, "Neu", "Mathematik", "2030-01-10", 45, 3
         )
         task = find_task(self.data, task_id)
@@ -91,7 +91,7 @@ class DomainTests(unittest.TestCase):
         task_id = self.add()
         before = deepcopy(self.data)
         with self.assertRaises(ValueError):
-            update_task(self.data, task_id, "Neu", "Python", "bad", 40, 1)
+            edit_task(self.data, task_id, "Neu", "Python", "bad", 40, 1)
         self.assertEqual(self.data, before)
         with self.assertRaises(ValueError):
             complete_task(self.data, 999)
@@ -160,7 +160,7 @@ class DomainTests(unittest.TestCase):
 
     def test_us09_filter_by_subject(self):
         self.add()
-        add_task(self.data, "Mathe", "Mathematik", "2030-01-10", 10, 1)
+        create_task(self.data, "Mathe", "Mathematik", "2030-01-10", 10, 1)
         self.assertEqual(len(select_tasks(self.data, "Python")), 1)
         add_subject(self.data, "Leer")
         self.assertEqual(select_tasks(self.data, "Leer"), [])
@@ -203,7 +203,7 @@ class StorageAndIntegrationTests(unittest.TestCase):
         loaded = load_data(self.path)
         self.assertEqual(loaded, self.data)
         self.assertIn("üben", self.path.read_text(encoding="utf-8"))
-        new_id = add_task(loaded, "Neu", "Mathematik", "2030-01-10", 30, 1)
+        new_id = create_task(loaded, "Neu", "Mathematik", "2030-01-10", 30, 1)
         self.assertGreater(new_id, 3)
 
     def test_us12_missing_file_starts_empty(self):

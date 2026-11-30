@@ -5,7 +5,7 @@ from datetime import date
 from logic.availability import set_availability
 from logic.capacity import calculate_shortfalls
 from logic.progress import calculate_progress
-from logic.tasks import add_subject, add_task, complete_task, select_tasks
+from logic.tasks import add_subject, create_task, complete_task, select_tasks
 from persistence.storage import empty_data
 
 
@@ -13,7 +13,7 @@ def check_normal_case():
     """Normalfall: erfassen, filtern und anschliessend erledigen."""
     data = empty_data()
     add_subject(data, "Python")
-    task_id = add_task(data, "Üben", "Python", "2030-01-09", 120, 2)
+    task_id = create_task(data, "Üben", "Python", "2030-01-09", 120, 2)
     assert len(select_tasks(data, "Python")) == 1
     assert calculate_progress(data)["percentage"] == 0
     complete_task(data, task_id)
@@ -44,7 +44,7 @@ def check_deadline_example():
     today = date(2030, 1, 7)
     data = empty_data()
     add_subject(data, "Python")
-    add_task(data, "Üben", "Python", "2030-01-09", 120, 2)
+    create_task(data, "Üben", "Python", "2030-01-09", 120, 2)
     set_availability(data, "2030-01-07", 60)
     set_availability(data, "2030-01-08", 30)
     set_availability(data, "2030-01-10", 90)
