@@ -89,11 +89,11 @@ def handle_change(choice, data):
     elif choice == "2":
         if not data["subjects"]:
             raise ValueError("Bitte zuerst ein Fach erfassen.")
-        add_task(data, *task_fields(data))
+        create_task(data, *task_fields(data))
     elif choice == "3":
         task_id = ask_int("Aufgaben-ID: ")
         task = find_task(data, task_id)
-        update_task(data, task_id, *task_fields(data, task))
+        edit_task(data, task_id, *task_fields(data, task))
     elif choice == "5":
         complete_task(data, ask_int("Aufgaben-ID: "))
     elif choice == "7":
