@@ -1,94 +1,124 @@
-# 📓 STUDYPLANNER
+# STUDYPLANNER
 
-Konsolenanwendung für das Modul **Grundlagen Programmierung** im BSc Wirtschaftsinformatik der FHNW.
+Konsolenanwendung für das Modul **Grundlagen Programmierung**
+im BSc Wirtschaftsinformatik der FHNW.
 
-> Projektstatus: In Entwicklung. Die beschriebenen Funktionen sind Projektziele.
+**Team:** Alisha, Laura, Xhavid und Valentin
 
 ## Start
 
-Python 3.10 oder neuer, keine externen Python-Pakete:
+Das Repository in GitHub Codespaces oder lokal in VS Code öffnen.
+Das Terminal muss sich im Projektordner befinden, in dem `main.py` liegt.
 
 ```bash
 python3 main.py
 ```
 
-Aus dem Projektordner starten. Unter Windows kann `py main.py` verwendet werden. Die Standarddaten liegen in `data/studyplanner_data.json`. Der Ordner ist enthalten.
-
-Optionale Testdaten starten:
+Unter Windows kann abhängig von der Installation folgender Befehl
+verwendet werden:
 
 ```bash
-python3 main.py --demo --data data/demo.json
+python3 main.py
 ```
 
-Eine vorhandene Demodatei wird nicht überschrieben. Später ohne `--demo` mit `python3 main.py --data data/demo.json` öffnen. Die Demo ist eine Startoption für Prüfungen, keine zusätzliche fachliche Funktion.
+Voraussetzungen:
 
-## 📝 Analyse
+- Python 3.10 oder neuer
+- Keine zusätzlichen Python-Pakete
+- Vorhandener Ordner `data`
+
+Die Anwendung verwendet die Datei `data/studyplanner_data.json`.
+
+Fehlt diese Datei, werden automatisch Beispieldaten erzeugt und
+gespeichert. Vorhandene gültige Dateien werden geladen und nicht durch
+Beispieldaten ersetzt.
+
+## Analyse
 
 ### Problem
 
-Studierende haben Lernaufgaben aus mehreren Fächern mit unterschiedlichen Fristen. Ohne gemeinsame Übersicht ist schwer erkennbar, welche Aufgaben anstehen und ob die verfügbare Lernzeit bis zur jeweiligen Frist ausreicht.
+Studierende haben Lernaufgaben aus mehreren Fächern mit unterschiedlichen
+Fristen. Ohne gemeinsame Übersicht ist schwer erkennbar, welche Aufgaben
+anstehen und ob die verfügbare Lernzeit bis zur jeweiligen Frist ausreicht.
 
 ### Anwendungsszenario
 
-Eine studierende Person erfasst Fächer, Lernaufgaben und verfügbare Lernminuten in der Konsole. Der Studyplanner zeigt Aufgaben und Fortschritt an. Reicht die Zeit bis zur Frist nicht aus, zeigt er die fehlenden Minuten an. Die Daten bleiben nach einem Neustart erhalten.
+Eine studierende Person erfasst Fächer, Lernaufgaben und verfügbare
+Lernminuten in der Konsole. Der Studyplanner zeigt Aufgaben und Fortschritt
+an. Reicht die Zeit bis zu einer Frist nicht aus, zeigt er die fehlenden
+Minuten an. Die Daten bleiben nach einem Neustart erhalten.
+
+Die Anwendung erstellt keinen Tages- oder Wochenplan.
 
 ### User Stories und Acceptance Criteria
-
-![User-Stories-Diagramm](https://github.com/user-attachments/assets/09237b59-6b9f-47f0-80a0-d824693cc0c5)
 
 #### Fächer und Aufgaben
 
 **US01 – Fach erfassen: Alisha**
 
-Als studierende Person möchte ich Fächer erfassen, damit ich Aufgaben einem Fach zuordnen kann.
+Als studierende Person möchte ich Fächer erfassen,
+damit ich Aufgaben einem Fach zuordnen kann.
 
 - Fachnamen dürfen nicht leer sein.
-- Bereits vorhandene Fachnamen werden nicht doppelt angelegt.
+- Bereits vorhandene Fachnamen werden unabhängig von der
+  Gross- und Kleinschreibung nicht doppelt angelegt.
 - Ein erfasstes Fach steht bei der Aufgabenerfassung zur Auswahl.
 
 **US02 – Aufgabe erfassen: Laura**
 
-Als studierende Person möchte ich Lernaufgaben erfassen, damit ich weiss, was ich bis wann erledigen muss.
+Als studierende Person möchte ich Lernaufgaben erfassen,
+damit ich weiss, was ich bis wann erledigen muss.
 
-- Eine Aufgabe enthält Titel, vorhandenes Fach, gültige Frist, positive ganze Minutenzahl und Priorität von 1 bis 3.
+- Eine Aufgabe enthält Titel, vorhandenes Fach, gültige Frist,
+  positive ganze Minutenzahl und Priorität von 1 bis 3.
 - Jede Aufgabe erhält eine eindeutige ID und den Status „offen“.
 - Ungültige Eingaben werden verständlich gemeldet und nicht gespeichert.
 
 **US03 – Aufgabe bearbeiten: Laura**
 
-Als studierende Person möchte ich Aufgaben bearbeiten, damit ich Änderungen an Inhalt, Frist oder Aufwand berücksichtigen kann.
+Als studierende Person möchte ich Aufgaben bearbeiten,
+damit ich Änderungen an Inhalt, Frist oder Aufwand berücksichtigen kann.
 
 - Eine Aufgabe kann über ihre ID ausgewählt und bearbeitet werden.
 - Geänderte Angaben werden wie bei der Erfassung geprüft.
 - Die ID und der Status bleiben erhalten; unbekannte IDs verändern nichts.
 
+#### Übersicht und Fortschritt
+
 **US04 – Aufgaben anzeigen: Xhavid**
 
-Als studierende Person möchte ich meine Aufgaben nach Frist anzeigen, damit ich erkenne, welche Aufgaben als Nächstes anstehen.
+Als studierende Person möchte ich meine Aufgaben nach Frist anzeigen,
+damit ich erkenne, welche Aufgaben als Nächstes anstehen.
 
 - Offene Aufgaben werden nach aufsteigender Frist angezeigt.
-- Die Übersicht enthält ID, Titel, Fach, Frist, Aufwand und Priorität; erledigte Aufgaben werden getrennt angezeigt.
+- Die Übersicht enthält ID, Titel, Fach, Frist, Aufwand und Priorität;
+  erledigte Aufgaben werden getrennt angezeigt.
 - Ohne Aufgaben erscheint eine verständliche Meldung.
 
 **US05 – Aufgabe erledigen: Laura**
 
-Als studierende Person möchte ich Aufgaben als erledigt markieren, damit abgeschlossene Aufgaben nicht erneut eingeplant werden.
+Als studierende Person möchte ich Aufgaben als erledigt markieren,
+damit abgeschlossene Aufgaben nicht mehr als offene Arbeit zählen.
 
 - Eine vorhandene offene Aufgabe kann über ihre ID erledigt werden.
 - Die Änderung wird bestätigt und ist in der Übersicht sichtbar.
-- Bei der nächsten Planberechnung wird die Aufgabe ausgeschlossen.
+- Bei der nächsten Engpassprüfung wird die Aufgabe ausgeschlossen.
 
 **US06 – Fortschritt anzeigen: Valentin**
 
-Als studierende Person möchte ich meinen Fortschritt sehen, damit ich erkenne, wie viele Aufgaben abgeschlossen sind.
+Als studierende Person möchte ich meinen Fortschritt sehen,
+damit ich erkenne, wie viele Aufgaben abgeschlossen sind.
 
 - Die Anzahl aller, offenen und erledigten Aufgaben wird angezeigt.
 - Der Prozentanteil erledigter Aufgaben wird korrekt berechnet.
 - Ohne Aufgaben werden 0 Aufgaben und 0 % angezeigt.
 
+#### Lernzeiten und Fachfilter
+
 **US07 – Lernzeit erfassen: Alisha**
 
-Als studierende Person möchte ich verfügbare Lernminuten pro Tag erfassen, damit der Plan meine tatsächliche Zeit berücksichtigt.
+Als studierende Person möchte ich verfügbare Lernminuten pro Tag erfassen,
+damit die Engpassprüfung meine tatsächliche Zeit berücksichtigt.
 
 - Ein gültiges Datum und eine positive ganze Minutenzahl werden akzeptiert.
 - Eine neue Eingabe für denselben Tag ersetzt den bisherigen Wert.
@@ -96,7 +126,8 @@ Als studierende Person möchte ich verfügbare Lernminuten pro Tag erfassen, dam
 
 **US08 – Lernzeiten anzeigen: Alisha**
 
-Als studierende Person möchte ich meine Lernzeiten anzeigen, damit ich die erfasste Verfügbarkeit überprüfen kann.
+Als studierende Person möchte ich meine Lernzeiten anzeigen,
+damit ich die erfasste Verfügbarkeit überprüfen kann.
 
 - Die Einträge werden chronologisch mit Datum und Minuten angezeigt.
 - Die Summe der angezeigten Minuten wird ausgegeben.
@@ -104,288 +135,420 @@ Als studierende Person möchte ich meine Lernzeiten anzeigen, damit ich die erfa
 
 **US09 – Aufgaben nach Fach filtern: Xhavid**
 
-Als studierende Person möchte ich Aufgaben eines bestimmten Fachs anzeigen, damit ich mich gezielt auf ein Fach konzentrieren kann.
+Als studierende Person möchte ich Aufgaben eines bestimmten Fachs
+anzeigen, damit ich mich gezielt auf ein Fach konzentrieren kann.
 
 - Vorhandene Fächer werden nummeriert zur Auswahl angezeigt.
-- Es werden nur die Aufgaben des gewählten Fachs nach aufsteigender Frist angezeigt; offene und erledigte getrennt.
+- Nur Aufgaben des gewählten Fachs werden nach aufsteigender Frist
+  angezeigt; offene und erledigte Aufgaben werden getrennt.
 - Hat das Fach keine Aufgaben, erscheint eine verständliche Meldung.
+
+#### Engpässe und Speicherung
 
 **US10 – Zeitmangel erkennen: Xhavid**
 
-Als studierende Person möchte ich Engpässe erkennen, damit ich bei fehlender Lernzeit rechtzeitig reagieren kann.
+Als studierende Person möchte ich Engpässe erkennen,
+damit ich bei fehlender Lernzeit rechtzeitig reagieren kann.
 
-- Für nicht vollständig eingeplante Aufgaben werden Titel, Frist und fehlende Minuten angezeigt.
-- Fehlende Minuten entsprechen dem Aufwand abzüglich eingeplanter Minuten.
-- Überfällige offene Aufgaben werden gekennzeichnet; vollständig eingeplante Aufgaben erhalten keine Engpasswarnung.
+- Bei unzureichender Lernzeit werden Aufgabentitel, Frist und
+  fehlende Minuten angezeigt.
+- Fehlende Minuten entsprechen dem Aufwand abzüglich der intern
+  berücksichtigten Lernminuten bis zur Frist.
+- Überfällige offene Aufgaben werden gekennzeichnet; vollständig
+  abgedeckte Aufgaben erhalten keine Engpasswarnung.
 
 **US11 – Daten speichern: Valentin**
 
-Als studierende Person möchte ich meine Eingaben speichern, damit meine Arbeit beim Beenden erhalten bleibt.
+Als studierende Person möchte ich meine Eingaben speichern,
+damit meine Arbeit beim Beenden erhalten bleibt.
 
-- Erfolgreiche Änderungen an Fächern, Aufgaben und Lernzeiten werden automatisch in einer JSON-Datei gespeichert.
+- Erfolgreiche Änderungen an Fächern, Aufgaben und Lernzeiten
+  werden automatisch in einer JSON-Datei gespeichert.
 - Aufgabenstatus und Umlaute bleiben erhalten.
 - Schreibfehler werden gemeldet; das Programm meldet keinen falschen Erfolg.
 
 **US12 – Daten laden: Valentin**
 
-Als studierende Person möchte ich gespeicherte Daten beim Start laden, damit ich mit meinen bisherigen Eingaben weiterarbeiten kann.
+Als studierende Person möchte ich gespeicherte Daten beim Start laden,
+damit ich mit meinen bisherigen Eingaben weiterarbeiten kann.
 
-- Gespeicherte Daten werden inklusive Aufgaben-IDs und Status geladen; neue Aufgaben erhalten weiterhin eindeutige IDs.
-- Fehlt die Datei beim ersten Start, beginnt das Programm mit leeren Daten.
-- Beschädigte oder ungültig aufgebaute Dateien werden verständlich gemeldet und nicht automatisch überschrieben.
+- Gespeicherte Daten werden inklusive Aufgaben-IDs und Status geladen;
+  neue Aufgaben erhalten weiterhin eindeutige IDs.
+- Fehlt die Datei, werden automatisch Beispieldaten erzeugt und gespeichert.
+  Vorhandene gültige Dateien mit leeren Listen bleiben leer.
+- Beschädigte oder ungültig aufgebaute Dateien werden verständlich
+  gemeldet und nicht automatisch überschrieben.
 
 ### Use Cases
 
-| **ID** | **Use Case**                 | **User Story** |
-| ---    | ---                          | ---            |
-| UC01   | Fach erfassen                | US01           |
-| UC02   | Aufgabe erfassen             | US02           |
-| UC03   | Aufgabe bearbeiten           | US03           |
-| UC04   | Aufgaben anzeigen            | US04           |
-| UC05   | Aufgabe erledigen            | US05           |
-| UC06   | Fortschritt anzeigen         | US06           |
-| UC07   | Lernzeit erfassen            | US07           |
-| UC08   | Lernzeiten anzeigen          | US08           |
-| UC09   | Aufgaben nach Fach filtern   | US09           |
-| UC10   | Zeitmangel erkennen          | US10           |
-| UC11   | Daten speichern              | US11           |
-| UC12   | Daten laden                  | US12           |
+| ID | Use Case | User Story |
+| --- | --- | --- |
+| UC01 | Fach erfassen | US01 |
+| UC02 | Aufgabe erfassen | US02 |
+| UC03 | Aufgabe bearbeiten | US03 |
+| UC04 | Aufgaben anzeigen | US04 |
+| UC05 | Aufgabe erledigen | US05 |
+| UC06 | Fortschritt anzeigen | US06 |
+| UC07 | Lernzeit erfassen | US07 |
+| UC08 | Lernzeiten anzeigen | US08 |
+| UC09 | Aufgaben nach Fach filtern | US09 |
+| UC10 | Zeitmangel erkennen | US10 |
+| UC11 | Daten speichern | US11 |
+| UC12 | Daten laden | US12 |
 
 ### Beispiel für die Abnahme
 
-Die Engpassprüfung erfolgt am Montag. Eine Aufgabe benötigt **120 Minuten** bis Mittwoch. Montag sind **60 Minute**, Dienstag **30 Minuten** und Donnerstag **90 Minuten** verfügbar.
+Die Prüfung erfolgt am Montag. Eine einzelne offene Aufgabe benötigt
+**120 Minuten** bis Mittwoch.
 
-Bis einschliesslich Mittwoch stehen 90 Minuten zur Verfügung. Das Programm zeigt für diese Aufgabe **30 fehlende Minuten** an. Die Zeit am Donnerstag wird nicht berücksichtigt, weil sie nach der Frist liegt. Ein Lernplan wird nicht erstellt.
+Verfügbare Lernzeit:
 
-## 👥 Team und Aufgabenverteilung
+- Montag: 60 Minuten
+- Dienstag: 30 Minuten
+- Donnerstag: 90 Minuten
 
-| **Person** | **Uster Stories** | **Konkrete Aufgaben**                                        |
-| ---------- | ----------------- | ------------------------------------------------------------ |
-| Alisha     | US01, US07, US08  | Fächer erfassen; Lernzeiten erfassen und anzeigen            |
-| Laura      | US02, US03, US05  | Aufgaben erfassen, bearbeiten und als erledigt markieren     |
-| Xhavid     | US04, US09, US10  | Aufgabenübersicht; Fachfilter und Engpasswarnungen           |
-| Valentin   | US06, US11, US12  | Fortschrittsübersicht; Daten speichern und laden             |
+Bis einschliesslich Mittwoch stehen 90 Minuten zur Verfügung.
+Das Programm zeigt **30 fehlende Minuten** an.
 
-Die Tabelle hält unsere Verantwortlichkeiten fest. Sie wird vor der Abgabe mit den tatsächlichen Beiträen abgeglichen. Jede Person übernimmt drei User Stories und muss ihren Code erklären können.
+Die Zeit am Donnerstag wird nicht berücksichtigt, weil sie nach der Frist
+liegt. Ein Lernplan wird nicht erstellt.
 
-## ⚙️ Umsetzung
+## Team und Aufgabenverteilung
 
-### Bedienung
+| Person | User Stories | Verantwortungsbereich |
+| --- | --- | --- |
+| Alisha | US01, US07, US08 | Fächer und Lernzeiten |
+| Laura | US02, US03, US05 | Aufgaben erfassen, bearbeiten und erledigen |
+| Xhavid | US04, US09, US10 | Aufgabenübersicht, Fachfilter und Engpassprüfung |
+| Valentin | US06, US11, US12 | Fortschritt, Speichern und Laden |
 
-| **Auswahl** | **Funktion**                    |
-| ----------- | ------------------------------- |
-| 1           | Fach erfassen                   |
-| 2           | Aufgabe erfassen                |
-| 3           | Aufgabe bearbeiten              |
-| 4           | Aufgaben anzeigen               |
-| 5           | Aufgabe erledigen               |         
-| 6           | Fortschritt anzeigen            |
-| 7           | Lernzeit erfassen               |
-| 8           | Lernzeiten anzeigen             |
-| 9           | Aufgaben nach Fach filtern      |
-| 10          | Zeitmangel erkennen             |
-| 0           | Beenden                         |
+Jede Person ist für drei User Stories verantwortlich.
+Änderungen an gemeinsam verwendeten Dateien werden im Team abgestimmt.
+Die tatsächlichen Beiträge werden über die GitHub-Historie nachvollziehbar.
 
-Speichern und Laden erfolgen automatisch. Beim Bearbeiten und Erledigen wählen wir Aufgaben anhand ihrer ID. Die IDs stehen in der Aufgabenübersicht unter Menüpunkt 4. Eine Fachnummer bezeichnet dagegen die Auswahl eines Fachs und ist keine Aufgaben-ID.
+## Bedienung und Regeln
+
+### Hauptmenü
+
+| Auswahl | Funktion |
+| --- | --- |
+| 1 | Fach erfassen |
+| 2 | Aufgabe erfassen |
+| 3 | Aufgabe bearbeiten |
+| 4 | Aufgaben anzeigen |
+| 5 | Aufgabe erledigen |
+| 6 | Fortschritt anzeigen |
+| 7 | Lernzeit erfassen |
+| 8 | Lernzeiten anzeigen |
+| 9 | Aufgaben nach Fach filtern |
+| 10 | Zeitmangel erkennen |
+| 0 | Beenden |
+
+Speichern und Laden erfolgen automatisch.
+
+### Aufgaben und IDs
+
+Jede Aufgabe erhält eine fortlaufende, eindeutige ID.
+
+Die ID wird beim Bearbeiten und Erledigen verwendet.
+Sie steht in der Aufgabenübersicht unter Menüpunkt 4 und bleibt
+unabhängig von der angezeigten Reihenfolge erhalten.
+
+Eine Fachnummer bezeichnet dagegen die Auswahl eines Fachs
+und ist keine Aufgaben-ID.
+
+Beim Bearbeiten behält eine leere Eingabe den bisherigen Feldwert.
+ID und Erledigt-Status bleiben erhalten.
 
 ### Datumsangaben und Lernzeiten
 
-- Wir erfassen Daten im Format `YYYY-MM-DD`, beispielsweise `2026-12-06`.
-- Die Anzeige enthält Datum und deutschen Wochentag, beispielsweise `06.12.2026 (Sonntag)`.
-- Pro Datum speichern wir eine positive ganze Anzahl verfügbarer Lernminuten.
+- Eingabeformat: `YYYY-MM-DD`, beispielsweise `2026-12-06`.
+- Die Anzeige enthält das Datum und den deutschen Wochentag.
+- Pro Datum wird eine positive ganze Anzahl Lernminuten gespeichert.
 - Eine erneute Eingabe für denselben Tag ersetzt den bisherigen Wert.
-- Die Übersicht zeigt alle erfassten Einträge chronologisch und ihre Gesamtsumme.
-- Auch vergangene Datumswerte können gespeichert und angezeigt werden. Für die Engpassprüfung berücksichtigen wir nur Zeit ab dem heutigen Tag.
+- Die Lernzeitenübersicht zeigt alle Einträge und ihre Gesamtsumme.
+- Vergangene Daten dürfen gespeichert und angezeigt werden.
+- Für die Engpassprüfung zählt nur verfügbare Zeit ab heute.
 
-### Aufgaben und Fortschritt
+### Prioritäten
 
-Eine Aufgabe wird als Dictionary gespeichert. Mehrere Aufgaben liegen in einer Liste.
+- `1`: niedrig
+- `2`: mittel
+- `3`: hoch
 
-| **Feld**              | **Bedeutung**                                         |
-| --------------------- | ----------------------------------------------------- |
-| `id`                  | Eindeutige, automatisch vergebene Aufgaben-ID         |
-| `title`               | Nicht leerer Aufgabentitel                            |
-| `subject`             | Vorhandenes Fach                                      |
-| `deadline`            | Gültige Frist im Format `YYYY-MM-DD`                  |
-| `estimated_minutes`   | Geschätzter Aufwand als positive ganze Minutenzahl    |
-| `priority`            | 1 = niedrig, 2 = mittel, 3 = hoch                     |
-| `completed`           | `False` für offen, `True` für erledigt                |
+### Fortschritt
 
-Beim Bearbeiten bleiben ID und Status erhalten. Eine leere Eingabe behält den bisherigen Feldwert. Unbekannte IDs verändern keine Aufgabe. Der ID-Zähler wird gespeichert, damit Aufgaben auch nach einem Neustart eindeutige IDs erhalten.
+Der Fortschritt bezieht sich auf die Anzahl erledigter Aufgaben:
 
-Den Fortschritt berechnen wir anhand der Anzahl erledigter Aufgaben:
+`Fortschritt = erledigte Aufgaben / alle Aufgaben × 100`
 
-`Fortschritt in Prozent = erledigte Aufgaben / alle Aufgaben × 100`
+Zwei erledigte von fünf Aufgaben ergeben 40 %.
+Ohne Aufgaben beträgt der Fortschritt 0 %.
 
-Zwei erledigte von fünf Aufgaben ergeben 40 %. Ohne Aufgaben zeigen wir 0 Aufgaben und 0 % an. Tatsächlich geleistete Lernminuten und prozentualer Teilfortschritt einzelner Aufgaben werden nicht erfasst.
+Bereits geleistete Teilminuten einzelner Aufgaben werden nicht erfasst.
 
 ### Zeitmangel erkennen
 
-Wir prüfen offene Aufgaben nach Frist, bei gleicher Frist nach höherer Priorität und danach nach kleinerer ID. Für jede Aufgabe berücksichtigen wir intern noch verfügbare Minuten von heute bis einschliesslich ihrer Frist. Bereits für eine andere Aufgabe berücksichtigte Minuten werden nicht ein zweites Mal gezählt.
+Offene Aufgaben werden in dieser Reihenfolge berücksichtigt:
 
-Das Ergebnis besteht ausschliesslich aus Engpasswarnungen mit Aufgabentitel, Frist und fehlenden Minuten. Überfällige offene Aufgaben werden gekennzeichnet. Erledigte Aufgaben werden ausgeschlossen. Die Prüfung verändert weder gespeicherte Aufgabenaufwände noch Lernzeiten und erzeugt keine Lernblöcke oder Tagespläne.
+1. Frühere Frist
+2. Bei gleicher Frist höhere Priorität
+3. Danach kleinere Aufgaben-ID
 
-### Speicherung
+Verfügbare Tage werden chronologisch ab heute bis einschliesslich
+der jeweiligen Frist berücksichtigt.
 
-Wir speichern den Datenbestand als UTF-8-JSON in `data/studyplanner_data.json`.
+Intern verwendete Minuten werden abgezogen, damit mehrere Aufgaben
+dieselbe Zeit nicht doppelt verwenden.
 
-| **Bereich**       | ****Inhalt**                              |
-| ----------------- | ----------------------------------------- |
-| `schema_version`  | Version des Dateiformats                  |
-| `next_task_id`    | Nächste zu vergebende Aufgaben-ID         |
-| `subjects`        | Liste der Fachnamen                       |
-| `tasks`           | Liste der Aufgaben-Dictionaries           |
-| `availability`    | Liste mit Datum und verfügbaren Minuten   |
+Die Prüfung verändert die gespeicherten Lernzeiten nicht.
+Sie erzeugt ausschliesslich Engpasswarnungen, keine Tagespläne.
+Erledigte Aufgaben werden ausgeschlossen.
 
-Die Datei wird beim Start geladen und nach erfolgreichen Änderungen gespeichert. Fehlt sie beim ersten Start, beginnen wir mit leeren Daten. Bei beschädigten oder ungültig aufgebauten Daten wird der Start abgebrochen (die Datei wird nicht überschrieben).
+## Daten und Speicherung
 
-Änderungen werden zunächst auf einer Kopie bearbeitet. Erst nach erfolgreicher Speicherung übernimmt das Programm den neuen Stand. Schreibfehler werden verständlich gemeldet. Umlaute bleiben erhalten.
+### Datenstruktur
 
-### Zusammenarbeit
+Eine einzelne Aufgabe ist ein Dictionary.
+Mehrere Aufgaben werden in einer Liste gespeichert.
 
-Wir vereinbaren Datenfelder und Funktionsschnittstellen gemeinsam. Jede Person kann ihren Bereich mit Beispieldaten unabhängig entwickeln und prüfen. Änderungen an gemeinsam genutzten Dateien werden abgesprochen und schrittweise integriert. Regelmässige Commits und Pull Requests machen unsere tatsächlichen Beiträge nachvollziehbar.
+| Aufgabenfeld | Bedeutung |
+| --- | --- |
+| `id` | Eindeutige Aufgaben-ID |
+| `title` | Nicht leerer Titel |
+| `subject` | Vorhandenes Fach |
+| `deadline` | Gültige Frist im ISO-Format |
+| `estimated_minutes` | Geschätzter Aufwand in Minuten |
+| `priority` | Priorität von 1 bis 3 |
+| `completed` | Offen oder erledigt |
 
-## ✅ Projektanforderungen
+Die gesamte JSON-Datei enthält:
 
-### 1. Interaktive Anwendung – Konsoleneingabe
+| Bereich | Inhalt |
+| --- | --- |
+| `schema_version` | Version des Dateiformats |
+| `next_task_id` | Nächste zu vergebende Aufgaben-ID |
+| `subjects` | Liste der Fachnamen |
+| `tasks` | Liste der Aufgaben |
+| `availability` | Liste der verfügbaren Lernminuten pro Datum |
 
-Wir bedienen die Anwendung über das Menü in `user_interface/cli.py`. Fachnamen, Aufgabenangaben, Aufgaben-IDs und Lernzeiten werden über `input()` eingegeben. Die Steuerung in `app/controller.py` ruft die passenden Funktionen auf und zeigt nach einer Aktion wieder das Menü an.
+Die Erstellung der gemeinsamen Datenstrukturen ist in
+`logic/data_model.py` zusammengeführt.
 
-### 2. Datenvalidierung
+### Laden und Speichern
 
-Wir prüfen Menüauswahlen, nicht leere Fachnamen und Titel, vorhandene Fächer, gültige Datumswerte, positive ganze Minuten, Prioritäten von 1 bis 3 und Aufgaben-IDs. Fachnamen werden ohne Beachtung von Gross-/Kleinschreibung auf Duplikate geprüft.
+Die Datendatei wird beim Start gelesen und geprüft.
 
-Ungültige Eingaben erzeugen eine verständliche Meldung und führen zurück ins Menü. Eine ungültige Aktion verändert keine gespeicherten Daten. Auch beim Laden prüfen wir Datentypen, eindeutige IDs und gültige Fachverweise.
+Änderungen erfolgen zunächst auf einer unabhängigen Kopie.
+Nach erfolgreichem Speichern übernimmt die Anwendung diese Kopie
+als aktuellen Datenbestand.
 
-### 3. Dateiverarbeitung – Lesen und Schreiben
+Ungültige Eingaben werden nicht gespeichert.
+Eine beschädigte Datei wird beim Laden gemeldet und nicht automatisch
+durch leere Daten oder Beispieldaten ersetzt.
 
-`persistence/storage.py` liest und schreibt den gesamten Datenbestand als JSON. Vor dem Ersetzen der bisherigen Datei wird zunächst eine temporäre Datei im selben Ordner geschrieben. So bleibt bei einem Schreibfehler vor dem Dateiersatz der alte Dateistand erhalten. Eine beschädigte Datei wird nicht stillschweigend durch leere Daten ersetzt.
+### Automatische Beispieldaten
 
-## 🐍 Technische Angaben
+Fehlt `data/studyplanner_data.json`, erzeugt die Anwendung:
 
-- Programmiersprache: Python 3.10 oder neuer.
-- Entwicklungsumgebung: GitHub Codespaces beziehungsweise VS Code.
-- Anwendungstyp: Kommandozeilenanwendung (CLI).
-- Datenstrukturen: Listen und Dictionaries; Mengen zur Duplikatprüfung; Tupel für die feste Reihenfolge der Wochentage.
-- Keine externen Python-Pakete oder Datenbank erforderlich.
+- Vier Fächer
+- Acht Aufgaben
+- Davon zwei erledigte Aufgaben
+- Eine überfällige offene Aufgabe
+- Lernzeiten für sieben Tage
 
-### Projektstruktur
+Fristen und Lernzeiten werden relativ zum aktuellen Datum erzeugt.
+Die Beispieldaten entstehen nur beim Anlegen einer fehlenden Datei.
+Vorhandene Daten werden nicht bei jedem Start verändert.
 
-```
-studyplanner/
-├── main.py                    # Zentraler Startpunkt
-├── app/
-│   ├── __init__.py
-│   └── controller.py          # Menüschleife, Laden und Speicherzeitpunkt
-├── logic/
-│   ├── __init__.py
-│   ├── tasks.py               # Fächer und Aufgaben
-│   ├── availability.py        # Lernzeiten
-│   ├── capacity.py            # Engpassprüfung
-│   ├── progress.py            # Fortschritt
-│   └── validation.py          # Gemeinsame Prüfregeln
-├── user_interface/
-│   ├── __init__.py
-│   ├── cli.py                 # Konsoleneingaben
-│   └── display.py             # Konsolenausgaben
-├── persistence/
-│   ├── __init__.py
-│   └── storage.py             # JSON-Dateiverarbeitung
-├── data/                      # Lokale Daten
-├── examples/                  # Beispieldaten und Demo-Generator
-├── tests/                     # Automatisierte Prüfungen
-├── docs/                      # Weitere Dokumentation
-├── .devcontainer/             # Codespaces-Konfiguration
-└── README.md
-```
+Die Erzeugung liegt in `examples/sample_data.py`.
 
-Der Hauptordner kann im Repository anders heissen. Entscheidend ist, dass wir dort starten, wo `main.py` liegt. Python-Packages enthalten `__init__.py`; reine Dokumentations- und Datenordner benötigen diese Datei nicht.
+### Grenzen der Speicherung
+
+Die Anwendung schreibt direkt mit `json.dump` in die Datendatei.
+Es gibt keinen atomaren Dateiersatz und keine automatische Sicherungsdatei.
+
+Ein Abbruch während des Schreibens kann die Datei beschädigen.
+Vor Änderungen an persönlichen Datendateien sollte eine Sicherung
+erstellt werden.
+
+Gleichzeitige Zugriffe mehrerer Programminstanzen auf dieselbe Datei
+sind nicht abgesichert.
+
+## Projektanforderungen
+
+### Interaktive Anwendung
+
+Die Bedienung erfolgt über Konsoleneingaben mit `input()`.
+Ergebnisse und Fehlermeldungen werden mit `print()` ausgegeben.
+
+Das Menü wird nach einer abgeschlossenen Aktion erneut angezeigt.
+
+### Datenvalidierung
+
+Die gemeinsamen Prüfungen liegen in `logic/validation.py`.
+
+Geprüft werden unter anderem:
+
+- Nicht leere Fachnamen und Aufgabentitel
+- Doppelte Fachnamen
+- Vorhandene Fächer bei Aufgaben
+- Gültige Kalenderdaten
+- Positive ganze Minuten
+- Prioritäten von 1 bis 3
+- Vorhandene und eindeutige Aufgaben-IDs
+- Struktur und Datentypen gespeicherter Daten
+
+Fehler werden verständlich angezeigt.
+Ungültige Bearbeitungsversuche verändern den bisherigen Datenbestand nicht.
+
+### Dateiverarbeitung
+
+`persistence/storage.py` liest und schreibt UTF-8-JSON-Dateien.
+
+Dafür werden `with open`, `json.load` und `json.dump` verwendet.
+Die Prüfungen der Daten sind von der Dateiverarbeitung getrennt.
+
+## Technischer Aufbau
+
+### Dateien
+
+| Datei | Aufgabe |
+| --- | --- |
+| `main.py` | Anwendung starten |
+| `app/controller.py` | Ablauf, Menüschleife, Seeding und Fehlerbehandlung |
+| `logic/data_model.py` | Gemeinsame Datenstrukturen erstellen |
+| `logic/validation.py` | Eingaben und gespeicherte Daten prüfen |
+| `logic/tasks.py` | Fächer und Aufgaben verwalten und auswählen |
+| `logic/availability.py` | Lernzeiten erfassen und sortieren |
+| `logic/capacity.py` | Fehlende Lernminuten berechnen |
+| `logic/progress.py` | Aufgabenfortschritt berechnen |
+| `user_interface/cli.py` | Menü anzeigen und Eingaben sammeln |
+| `user_interface/display.py` | Ergebnisse formatieren und anzeigen |
+| `persistence/storage.py` | JSON lesen und schreiben |
+| `examples/sample_data.py` | Beispieldaten erzeugen |
+| `data/studyplanner_data.json` | Benutzerdaten speichern |
+| `tests/course_checks.py` | Automatische Prüfungen mit assert |
+| `tests/data/roundtrip.json` | Vom Testlauf erzeugte Testdatei |
+| `docs/testprotokoll.md` | Manuelle Testergebnisse dokumentieren |
+
+Die Paketordner enthalten jeweils eine `__init__.py`.
+Die Konfiguration unter `.devcontainer` und `.vscode` dient der
+Entwicklungsumgebung.
 
 ### Eingabe – Verarbeitung – Ausgabe
 
-| **Schritt**       | **Zuständigkeit**                             |
-| ----------------- | --------------------------------------------- |
-| Eingabe           | `user_interface/cli.py`                       |
-| Verarbeitung      | Module in `logic/`                            |
-| Ausgabe           | `user_interface/display.py`                   |
-| Dateiverarbeitung | `persistence/storage.py`                      |
-| Ablaufsteuerung   | `app/controller.py`, gestartet über `main.py` |
+| Bereich | Zuständigkeit |
+| --- | --- |
+| Eingabe | `user_interface/cli.py` |
+| Verarbeitung | Module in `logic` |
+| Ausgabe | `user_interface/display.py` |
+| Dateiverarbeitung | `persistence/storage.py` |
+| Ablaufsteuerung | `app/controller.py` |
 
-Berechnungsfunktionen bekommen Parameter und geben Ergebnisse mit `return` zurück. Konsoleneingaben, Berechnung und Ausgabe bleiben getrennt. Es werden keine manuellen Änderungen an `sys.path` vorgenommen.
+Funktionen übernehmen klar abgegrenzte Aufgaben.
+Berechnungen sind von Konsoleneingaben und Dateizugriffen getrennt.
 
 ### Verwendete Bibliotheken
 
-| **Bibliothek**                    | **Verwendung**                                            |
-| --------------------------------- | --------------------------------------------------------- |
-| `datetime`                        | Datumsprüfung, Fristen und Wochentage                     |
-| `json`                            | JSON lesen und schreiben                                  |
-| `pathlib`                         | Plattformunabhängige Dateipfade                           |
-| `copy`                            | Unabhängige Kopie verschachtelter Daten vor Änderungen    |
-| `tempfile`, `os`                  | Temporäres Schreiben und Ersetzen der Datendatei          |
-| `argparse`                        | Startoptionen für einen Datenpfad und Beispieldaten       |
-| `unittest`, `unittest.mock`       | Automatisierte Tests und simulierte Fehlerfälle           |
-| `io`, `contextlib`, `subprocess`  | Konsolenausgaben und Programmneustarts in Tests prüfen    |
+| Bibliothek | Verwendung |
+| --- | --- |
+| `json` | Daten lesen, schreiben und unabhängig kopieren |
+| `datetime` | Datum prüfen, Wochentage und relative Termine berechnen |
 
-Diese Bibliotheken gehören zur Python-Standardbibliothek. Erweiterte Test- und Dateitechniken sind in `docs/UNTERRICHTSBEZUG.md` erläutert.
+Beide gehören zur Python-Standardbibliothek.
+Es sind keine zusätzlichen Python-Pakete erforderlich.
 
-## ▶️ Start und Bedienung
+Die Umsetzung verwendet die Grundlagen der Unterrichtsfolien:
+Funktionen, Bedingungen, Schleifen, Listen, Tupel, Dictionaries,
+Dateiverarbeitung, Exceptions und Assertions.
 
-1. Das Repository in Codespaces oder lokal in VS Code öffnen.
-2. Ein Terminal im Projektordner mit `main.py` öffnen.
-3. In Codespaces starten:
+Die Datumsbibliothek ist eine bewusst gewählte Ergänzung.
+ISO 8601 bezeichnet das verwendete Datumsformat `YYYY-MM-DD`.
 
-   ```bash
-   python3 main.py
-   ```
+## Tests
 
-4. Zuerst über Menüpunkt 1 ein Fach erfassen, danach über Menüpunkt 2 eine Aufgabe.
-5. Über Menüpunkt 4 die Aufgaben-IDs nachsehen. Diese werden zum Bearbeiten und Erledigen verwendet.
-6. Lernzeiten über Menüpunkt 7 erfassen und Engpässe über Menüpunkt 10 prüfen.
-7. Mit Menüpunkt 0 beenden. Erfolgreiche Änderungen sind bereits gespeichert.
+### Automatische Prüfungen
 
-Unter Windows kann abhängig von der Python-Installation `py main.py` oder `python main.py` verwendet werden.
-
-### Mit Beispieldaten ausprobieren
-
-```bash
-python3 main.py --demo --data data/demo.json
-```
-
-Die Demo legt einmalig eine neue Datei mit Beispielaufgaben an. Eine vorhandene Datei wird nicht überschrieben. Anschliessend öffnen wir sie ohne `--demo`:
-
-```bash
-python3 main.py --data data/demo.json
-```
-
-Der normale Start ohne Argumente verwendet weiterhin `data/studyplanner_data.json`. Demo- und Standarddaten sind getrennt.
-
-## 🧪 Tests
-
-Einfache Funktionsprüfungen mit Assertions:
+Im Projektordner ausführen:
 
 ```bash
 python3 -m tests.course_checks
 ```
 
-Vollständige automatisierte Testsuite:
+Die Datei verwendet `assert` entsprechend den Unterrichtsbeispielen
+aus S07.
 
-```bash
-python3 -m unittest discover -s tests -v
+Sie enthält neun Prüfgruppen:
+
+1. Fächer erfassen und ungültige Namen ablehnen
+2. Aufgaben erstellen, finden und bearbeiten
+3. Ungültige Aufgabenangaben ablehnen
+4. Sortierung, Fachfilter und Fortschritt prüfen
+5. Lernzeiten erfassen, ersetzen und sortieren
+6. Fristgrenzen und fehlende Minuten prüfen
+7. Gemeinsame Kapazität, Priorität und Überfälligkeit prüfen
+8. JSON speichern, laden und ungültige Daten ablehnen
+9. Beispieldaten, unabhängige Kopien und Validierung prüfen
+
+Bei erfolgreichem Durchlauf erscheint:
+
+```text
+9 Prüfgruppen mit assert erfolgreich.
 ```
 
-Die Prüfungen decken Normalfälle, Randfälle und ungültige Angaben ab. Dazu gehören doppelte Fachnamen, falsche Feldwerte, unbekannte IDs, leere Übersichten, Zeitmangel vor Fristen, gemeinsam benötigte Lernzeit, Speichern und Neustart sowie beschädigte Dateien und Schreibfehler.
+Die Tests erzeugen und überschreiben ausschliesslich
+`tests/data/roundtrip.json`. Die normale Datendatei wird nicht verändert.
 
-Die zuletzt bereitgestellte Referenzfassung besteht 34 Tests und vier einfache assert-Prüfbeispiele. Nach Änderungen an unserem eigenen Projekt führen wir die Prüfungen erneut aus; das Ergebnis der Referenz ist kein automatischer Nachweis für einen veränderten Teamstand.
+Nach Codeänderungen müssen die Prüfungen erneut ausgeführt werden.
+Bestandene Assertions bestätigen die geprüften Fälle,
+garantieren aber keine vollständige Fehlerfreiheit.
 
-## 📚 Quellen und Hilfsmittel
+### Manuelle Prüfungen
 
-- [PizzaRP-Referenzprojekt](https://github.com/Python-Foundations-Programming/PizzaRP-Pizzeria-Reference-Project): Ausgangspunkt für die Dokumentationsstruktur und die drei Pflichtanforderungen.
-- Unterrichtsfolien Grundlagen Programmierung, insbesondere IPO, Module und Packages, Kontrollstrukturen, Datenstrukturen sowie Funktionen, Tests und Debugging.
-- Projektrichtlinien HS26, Bewertungsraster, Designempfehlungen und PEP-8-Kurzleitfaden des Moduls.
-- ChatGPT: Unterstützung bei Planung und Dokumentationsentwürfen
+Zusätzlich werden Menübedienung, Ausgaben und vollständige Abläufe geprüft:
 
-## Abgabe
+- Alle Menüpunkte
+- Leere Datenbestände
+- Ungültige Eingaben
+- Aufgaben bearbeiten und erledigen
+- Lernzeiten ersetzen
+- Fachfilter und Engpasswarnungen
+- Speicherung und Neustart
+- Abbruch einer unvollständigen Eingabe
+- Automatisches Seeding
 
-Gemäss den vorliegenden HS26-Projektrichtlinien ist die Abgabe am **6. Dezember 2026 um 23:55 Uhr** fällig. Einzureichen ist das PDF unserer tatsächlichen Schlusspräsentation mit einem Link zum öffentlichen GitHub-Repository.
+Ergebnisse und behobene Fehler stehen im
+[Testprotokoll](docs/testprotokoll.md).
 
-Alle vier Teammitglieder nehmen an der Präsentation und Fragerunde teil und können ihre Umsetzung erklären. Tatsächliche Beiträge, Testergebnisse und verwendete Hilfsmittel werden vor der Abgabe abschliessend überprüft.
+## Quellen und Hilfsmittel
+
+- [PizzaRP-Referenzprojekt](https://github.com/Python-Foundations-Programming/PizzaRP-Pizzeria-Reference-Project):
+  Ausgangspunkt für die Dokumentationsstruktur.
+- Unterrichtsfolien Grundlagen Programmierung S01 bis S09
+  sowie die Wiederholungsunterlagen.
+- Projektrichtlinien HS26 und Bewertungsraster.
+- Designempfehlungen und PEP-8-Kurzleitfaden des Moduls.
+- ChatGPT: Unterstützung bei Planung, Erklärungen und Dokumentation.
+
+## Abgabe und Vorstellung
+
+Abgabetermin gemäss den schriftlichen Projektrichtlinien:
+**6. Dezember 2026, 23:55 Uhr**.
+
+Repository:
+[github.com/alishameyer/studyplanner](https://github.com/alishameyer/studyplanner)
+
+Die Vorstellung behandelt:
+- Begründung der Themenwahl
+- Projektziele und Funktionen
+- Arbeitsverteilung, Highlights und aufgetretene Probleme
+- Live-Demo
+- Individuelle Fragen zur Umsetzung der User Stories
+
+Alle vier Teammitglieder bereiten sich darauf vor, den Code und
+insbesondere ihre eigenen User Stories zu erklären.
+
+Die schriftlichen Richtlinien nennen ein Präsentations-PDF mit
+Repository-Link als Abgabe. Eine abweichend vereinbarte Abgabeform
+richtet sich nach der Absprache mit dem Dozenten.
