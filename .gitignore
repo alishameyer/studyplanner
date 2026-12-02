@@ -1,6 +1,9 @@
-# Von Python automatisch erzeugte Dateien
+# Automatisch erzeugte Python-Dateien
 __pycache__/
 *.pyc
 
-# macOS
+# macOS (für Xhavid)
 .DS_Store
+
+# Wird von den Tests erzeugt
+tests/data/roundtrip.json

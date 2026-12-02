@@ -1,19 +1,114 @@
 {
     "schema_version": 1,
-    "next_task_id": 2,
+    "next_task_id": 9,
     "subjects": [
-        "0"
+        "Grundlagen Programmierung",
+        "Mathematik",
+        "Digital Business",
+        "Principles of Management"
     ],
     "tasks": [
         {
-            "title": "Progroammierprojekt",
-            "subject": "0",
-            "deadline": "2026-12-06",
-            "estimated_minutes": 960,
-            "priority": 3,
             "id": 1,
+            "title": "Studyplanner fertigstellen",
+            "subject": "Grundlagen Programmierung",
+            "deadline": "2026-12-06",
+            "estimated_minutes": 180,
+            "priority": 3,
             "completed": false
+        },
+        {
+            "id": 2,
+            "title": "Python-Funktionen wiederholen",
+            "subject": "Grundlagen Programmierung",
+            "deadline": "2026-12-06",
+            "estimated_minutes": 60,
+            "priority": 2,
+            "completed": false
+        },
+        {
+            "id": 3,
+            "title": "Gleichungen üben",
+            "subject": "Mathematik",
+            "deadline": "2026-12-04",
+            "estimated_minutes": 60,
+            "priority": 3,
+            "completed": false
+        },
+        {
+            "id": 4,
+            "title": "IT-Infrastruktur zusammenfassen",
+            "subject": "Digital Business",
+            "deadline": "2026-12-07",
+            "estimated_minutes": 90,
+            "priority": 2,
+            "completed": false
+        },
+        {
+            "id": 5,
+            "title": "Alte Mathematikübung nachholen",
+            "subject": "Mathematik",
+            "deadline": "2026-12-01",
+            "estimated_minutes": 30,
+            "priority": 2,
+            "completed": false
+        },
+        {
+            "id": 6,
+            "title": "Codebesprechung vorbereiten",
+            "subject": "Grundlagen Programmierung",
+            "deadline": "2026-12-07",
+            "estimated_minutes": 120,
+            "priority": 3,
+            "completed": false
+        },
+        {
+            "id": 7,
+            "title": "Listen und Dictionaries wiederholen",
+            "subject": "Grundlagen Programmierung",
+            "deadline": "2026-12-02",
+            "estimated_minutes": 45,
+            "priority": 2,
+            "completed": true
+        },
+        {
+            "id": 8,
+            "title": "Mathematikquiz lösen",
+            "subject": "Mathematik",
+            "deadline": "2026-12-02",
+            "estimated_minutes": 30,
+            "priority": 1,
+            "completed": true
         }
     ],
-    "availability": []
+    "availability": [
+        {
+            "date": "2026-12-02",
+            "available_minutes": 60
+        },
+        {
+            "date": "2026-12-03",
+            "available_minutes": 30
+        },
+        {
+            "date": "2026-12-04",
+            "available_minutes": 60
+        },
+        {
+            "date": "2026-12-05",
+            "available_minutes": 90
+        },
+        {
+            "date": "2026-12-06",
+            "available_minutes": 60
+        },
+        {
+            "date": "2026-12-07",
+            "available_minutes": 60
+        },
+        {
+            "date": "2026-12-08",
+            "available_minutes": 90
+        }
+    ]
 }

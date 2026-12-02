@@ -1,17 +1,22 @@
-"""US06: Anzahl offener und erledigter Aufgaben und Prozentanteil."""
-
+# Aufgabenbezogenen Fortschritt berechnen, ohne etwas auszugeben.
 
 def calculate_progress(data):
-    """
-    Berechnet ausschliesslich die aufgabenbezogenen Kennzahlen.
-    """
-    tasks = data["tasks"]
-    total = len(tasks)
+    # Gibt Gesamtzahl, offene und erledigte Aufgaben sowie Prozent zurück.
+    total = len(data["tasks"])
     completed = 0
-    for task in tasks:
+
+    for task in data["tasks"]:
         if task["completed"]:
             completed += 1
+
+    percentage = 0
+
+    if total > 0:
+        percentage = completed / total * 100
+
     return {
-        "total": total, "completed": completed, "open": total - completed,
-        "percentage": 100 * completed / total if total else 0,
+        "total": total,
+        "open": total - completed,
+        "completed": completed,
+        "percentage": percentage,
     }

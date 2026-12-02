@@ -1,7 +1,10 @@
+# Verfügbare Lernminuten pro Datum erfassen und sortieren.
+
 from logic.validation import iso_day, positive_int
 
 
 def set_availability(data, day, minutes):
+    # US07: Ein erneuter Eintrag für denselben Tag ersetzt den Wert.
     iso_day(day)
     positive_int(minutes, "Lernminuten")
 
@@ -16,9 +19,20 @@ def set_availability(data, day, minutes):
     })
 
 
-def availability_order(entry):
-    return entry["date"]
-
-
 def list_availability(data):
-    return sorted(data["availability"], key=availability_order)
+    # US08: Gibt Einträge chronologisch ohne Änderung zurück.
+    days = []
+
+    for entry in data["availability"]:
+        days.append(entry["date"])
+
+    days.sort()
+
+    entries = []
+
+    for day in days:
+        for entry in data["availability"]:
+            if entry["date"] == day:
+                entries.append(entry)
+
+    return entries
