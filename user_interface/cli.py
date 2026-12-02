@@ -1,16 +1,14 @@
-"""Benutzereingaben in Fachfunktionen übersetzen; kein JSON-Zugriff."""
+# Eingaben sammeln und an die Fachfunktionen übergeben.
 
 from logic.availability import set_availability
-from user_interface.display import (
-    show_availability, show_progress, show_shortfalls, show_tasks,
-)
 from logic.capacity import calculate_shortfalls
-from logic.tasks import (
-    add_subject, create_task, complete_task, find_task,
-    edit_task,
-)
+from logic.tasks import add_subject, complete_task, create_task
+from logic.tasks import edit_task, find_task
+from user_interface.display import show_availability, show_progress
+from user_interface.display import show_shortfalls, show_tasks
 
-MUTATING_CHOICES = {"1", "2", "3", "5", "7"}
+MUTATING_CHOICES = ("1", "2", "3", "5", "7")
+
 MENU = """
 1  Fach erfassen                 2  Aufgabe erfassen
 3  Aufgabe bearbeiten            4  Aufgaben anzeigen
@@ -21,99 +19,127 @@ MENU = """
 """
 
 
+def show_menu():
+    # Gibt das Hauptmenü aus.
+    print(MENU)
+
+
+def read_choice():
+    # Liest eine Menüauswahl (die Steuerung prüft sie anschliessend).
+    return input("Auswahl: ").strip()
+
+
 def ask_int(prompt, current=None):
-    """
-    Fängt auch Zeichen ab, bei denen isdigit allein nicht ausreicht.
-    """
+    # Wandelt eine Eingabe um (Enter behält einen vorhandenen Wert).
     text = input(prompt).strip()
-    if not text and current is not None:
+
+    if text == "" and current is not None:
         return current
+
     try:
         return int(text)
-    except ValueError as error:
-        raise ValueError("Bitte eine ganze Zahl eingeben.") from error
+    except ValueError:
+        raise ValueError("Bitte eine ganze Zahl eingeben.")
 
 
 def ask_text(prompt, current=None):
-    """Leere Eingabe behält beim Bearbeiten den bisherigen Wert."""
+    # Liest Text (beim Bearbeiten behält Enter den bisherigen Wert).
     text = input(prompt).strip()
-    return current if not text and current is not None else text
+
+    if text == "" and current is not None:
+        return current
+
+    return text
 
 
 def choose_subject(data, current=None):
-    """
-    Zeigt vorhandene Fächer nummeriert; neue Fächer separat erfassen.
-    """
+    # Lässt eines der vorhandenen Fächer auswählen.
     if not data["subjects"]:
         raise ValueError("Bitte zuerst ein Fach erfassen.")
-    for number, name in enumerate(data["subjects"], 1):
-        print(f"{number}: {name}")
-    if current is not None:
-        print(f"Enter behält: {current}")
-    text = input("Fachnummer: ").strip()
-    if not text and current is not None:
+
+    for index in range(len(data["subjects"])):
+        print(f"{index + 1}: {data['subjects'][index]}")
+
+    text = input("Fachnummer (beim Bearbeiten: Enter behält): ").strip()
+
+    if text == "" and current is not None:
         return current
+
     try:
         index = int(text) - 1
-    except ValueError as error:
-        raise ValueError("Ungültige Fachnummer.") from error
-    if not 0 <= index < len(data["subjects"]):
+    except ValueError:
         raise ValueError("Ungültige Fachnummer.")
+
+    if index < 0 or index >= len(data["subjects"]):
+        raise ValueError("Ungültige Fachnummer.")
+
     return data["subjects"][index]
 
 
 def task_fields(data, task=None):
-    """
-    Sammelt Felder vollständig, bevor das Fachmodul Daten verändert.
-    """
-    old = {} if task is None else task
-    if task is not None:
-        print("Enter behält den bisherigen Wert; aktuelle Aufgabe:")
+    # Sammelt alle Angaben, bevor die Aufgabe verändert wird.
+    if task is None:
+        task = {}
+    else:
+        print("Enter behält den bisherigen Wert:")
         print(task)
-    return (
-        ask_text("Titel: ", old.get("title")),
-        choose_subject(data, old.get("subject")),
-        ask_text("Frist (YYYY-MM-DD): ", old.get("deadline")),
-        ask_int("Aufwand in Minuten: ", old.get("estimated_minutes")),
-        ask_int("Priorität (1 niedrig / 2 mittel / 3 hoch): ",
-                old.get("priority")),
-    )
+
+    title = ask_text("Titel: ", task.get("title"))
+    subject = choose_subject(data, task.get("subject"))
+    deadline = ask_text("Frist (YYYY-MM-DD): ", task.get("deadline"))
+    minutes = ask_int("Aufwand in Minuten: ", task.get("estimated_minutes"))
+    priority = ask_int("Priorität (1 bis 3): ", task.get("priority"))
+
+    return title, subject, deadline, minutes, priority
 
 
 def handle_change(choice, data):
-    """
-    Ändert nur den vom Aufrufer bereitgestellten Arbeitsdatenbestand.
-    """
+    # Bearbeitet eine Auswahl, die den Datenbestand verändert.
     if choice == "1":
         add_subject(data, input("Neuer Fachname: "))
+
     elif choice == "2":
-        if not data["subjects"]:
-            raise ValueError("Bitte zuerst ein Fach erfassen.")
-        create_task(data, *task_fields(data))
+        title, subject, deadline, minutes, priority = task_fields(data)
+        create_task(data, title, subject, deadline, minutes, priority)
+
     elif choice == "3":
         task_id = ask_int("Aufgaben-ID: ")
         task = find_task(data, task_id)
-        edit_task(data, task_id, *task_fields(data, task))
+
+        title, subject, deadline, minutes, priority = task_fields(data, task)
+
+        edit_task(data, task_id, title, subject, deadline, minutes, priority)
+
     elif choice == "5":
         complete_task(data, ask_int("Aufgaben-ID: "))
+
     elif choice == "7":
         day = input("Datum (YYYY-MM-DD): ").strip()
-        minutes = ask_int("Verfügbare Minuten (positive ganze Zahl): ")
+        minutes = ask_int("Verfügbare Minuten: ")
+
         set_availability(data, day, minutes)
 
 
 def handle_view(choice, data):
-    """Liefert True für bekannte Anzeigeoptionen, sonst False."""
+    # Gibt True für bekannte Anzeigeoptionen zurück.
     if choice == "4":
         show_tasks(data)
+
     elif choice == "6":
         show_progress(data)
+
     elif choice == "8":
         show_availability(data)
+
     elif choice == "9":
-        show_tasks(data, choose_subject(data))
+        subject = choose_subject(data)
+        show_tasks(data, subject)
+
     elif choice == "10":
-        show_shortfalls(data, calculate_shortfalls(data))
+        shortfalls = calculate_shortfalls(data)
+        show_shortfalls(data, shortfalls)
+
     else:
         return False
+
     return True
