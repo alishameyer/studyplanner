@@ -10,10 +10,6 @@ im BSc Wirtschaftsinformatik der FHNW.
 Das Repository in GitHub Codespaces oder lokal in VS Code öffnen.
 Das Terminal muss sich im Projektordner befinden, in dem `main.py` liegt.
 
-```bash
-python3 main.py
-```
-
 Unter Windows kann abhängig von der Installation folgender Befehl
 verwendet werden:
 
@@ -473,7 +469,7 @@ ISO 8601 bezeichnet das verwendete Datumsformat `YYYY-MM-DD`.
 Im Projektordner ausführen:
 
 ```bash
-python3 -m tests.course_checks
+python3 -m tests.courses_checks
 ```
 
 Die Datei verwendet `assert` entsprechend den Unterrichtsbeispielen
@@ -550,5 +546,4 @@ Alle vier Teammitglieder bereiten sich darauf vor, den Code und
 insbesondere ihre eigenen User Stories zu erklären.
 
 Die schriftlichen Richtlinien nennen ein Präsentations-PDF mit
-Repository-Link als Abgabe. Eine abweichend vereinbarte Abgabeform
-richtet sich nach der Absprache mit dem Dozenten.
+Repository-Link als Abgabe.

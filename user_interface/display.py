@@ -1,4 +1,4 @@
-# Konsolenausgaben ohne Änderungen aan den Daten.
+# Konsolenausgaben ohne Änderungen an den Daten.
 
 from datetime import date
 
