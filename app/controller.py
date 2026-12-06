@@ -33,12 +33,12 @@ def load_or_seed(file_path):
 
 def apply_change(choice, data, file_path):
     # Übernimmt die Kopie erst nach erfolgreichem Speichern.
-    candidate = copy_data(data)
+    working_data = copy_data(data)
 
-    handle_change(choice, candidate)
-    save_data(file_path, candidate)
+    handle_change(choice, working_data)
+    save_data(file_path, working_data)
 
-    return candidate
+    return working_data
 
 
 def run(file_path):
