@@ -32,9 +32,15 @@ def demo_data(today=None):
     for title, subject, offset, minutes, priority, completed in examples:
         deadline = (today + timedelta(days=offset)).isoformat()
 
-        task_id = create_task(
-            data, title, subject, deadline, minutes, priority
-        )
+        if offset < 0:
+            task_id = create_task(
+                data, title, subject, today.isoformat(), minutes, priority
+            )
+            data["tasks"][-1]["deadline"] = deadline
+        else:
+            task_id = create_task(
+                data, title, subject, deadline, minutes, priority
+            )
 
         if completed:
             complete_task(data, task_id)
