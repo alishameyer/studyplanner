@@ -1,7 +1,9 @@
 # Fächer und Aufgaben verwalten, ohne Konsole oder Dateizugriff.
 
+from datetime import date
+
 from logic.data_model import task_record
-from logic.validation import clean_text, positive_int, validate_task_fields
+from logic.validation import clean_text, positive_int, validate_task_fields, iso_day
 
 
 def add_subject(data, name):
@@ -22,6 +24,9 @@ def create_task(data, title, subject, deadline, minutes, priority):
     title = validate_task_fields(
         data, title, subject, deadline, minutes, priority
     )
+
+    if iso_day(deadline) < date.today():
+        raise ValueError("Die Frist darf nicht in der Vergangnheit liegen.")
 
     task_id = data["next_task_id"]
 
